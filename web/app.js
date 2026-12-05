@@ -5,6 +5,17 @@ const BATCH_SIZE = 5;
 const RECOMMENDATION_LIMIT = 25;
 const EDUCATION_LABELS = {bachelor: "Bachelor’s", master: "Master’s", phd: "PhD"};
 
+const searchSection = document.querySelector(".research-search");
+if ("IntersectionObserver" in window && searchSection.getBoundingClientRect().top >= window.innerHeight) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    searchSection.classList.remove("reveal-pending");
+    observer.disconnect();
+  }, {rootMargin: "0px 0px -20px"});
+  searchSection.classList.add("reveal-pending");
+  observer.observe(searchSection);
+}
+
 function make(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
