@@ -1,0 +1,132 @@
+{
+  "fetched_on": "2026-11-27",
+  "repositories": 9,
+  "commits_per_repository": 16,
+  "commits": 95,
+  "topics": {
+    "dexterous-hand": [
+      {
+        "login": "actinbrandnew",
+        "date": "2026-09-15",
+        "title": "Add manual servo offset calibration for tendon setup variations (#49)",
+        "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/7bb2f23485a7d440960c21046da642de132b7745",
+        "project": "Aero Hand Open",
+        "project_summary": "Firmware, SDK, and hardware for a tendon-driven dexterous hand.",
+        "repository": "Chestnut-Robotics/aero-hand-open",
+        "repository_url": "https://github.com/Chestnut-Robotics/aero-hand-open",
+        "archived": false,
+        "strength": 2
+      },
+      {
+        "login": "Nan-Tetheria",
+        "date": "2026-06-19",
+        "title": "Add 3D-printable parts for Z-rotation policy deployment",
+        "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/9280352cd3a82b6f99062d8f53ac0a7e9670f452",
+        "project": "Aero Hand Open",
+        "project_summary": "Firmware, SDK, and hardware for a tendon-driven dexterous hand.",
+        "repository": "Chestnut-Robotics/aero-hand-open",
+        "repository_url": "https://github.com/Chestnut-Robotics/aero-hand-open",
+        "archived": false,
+        "strength": 2
+      },
+      {
+        "login": "Lucky7Chess",
+        "date": "2025-07-26",
+        "title": "adding fastsyncread to ros2",
+        "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/574bbc1505bc73d935bd4cdd5b7b4bb90e8d5002",
+        "project": "LEAP Hand API",
+        "project_summary": "Control APIs and SDK examples for the LEAP dexterous robot hand.",
+        "repository": "leap-hand/LEAP_Hand_API",
+        "repository_url": "https://github.com/leap-hand/LEAP_Hand_API",
+        "archived": false,
+        "strength": 2
+      },
+      {
+        "login": "mengdaxu",
+        "date": "2025-07-01",
+        "title": "Fix recording script if no reference dir founded",
+        "url": "https://github.com/real-stanford/DexUMI/commit/56b8fc7b219d3932e114033c6d8d918da7cae422",
+        "project": "DexUMI",
+        "project_summary": "Code and tooling for collecting data and learning dexterous manipulation.",
+        "repository": "real-stanford/DexUMI",
+        "repository_url": "https://github.com/real-stanford/DexUMI",
+        "archived": false,
+        "strength": 2
+      },
+      {
+        "login": "wengmister",
+        "date": "2025-06-26",
+        "title": "Adding rp2040 scripts",
+        "url": "https://github.com/wengmister/BiDexHand/commit/196a9403855addd2fa8a651ea912833dd0c13509",
+        "project": "BiDexHand",
+        "project_summary": "Hardware files and assembly materials for a biomimetic dexterous hand.",
+        "repository": "wengmister/BiDexHand",
+        "repository_url": "https://github.com/wengmister/BiDexHand",
+        "archived": false,
+        "strength": 2
+      }
+    ],
+    "tactile-sensing": [
+      {
+        "login": "Svhugani",
+        "date": "2025-06-25",
+        "title": "Add dual camera support with configuration updates and UI enhancements",
+        "url": "https://github.com/gelsightinc/gsrobotics/commit/3d04bc43cb716e89579ed844486de251b0fefbf4",
+        "project": "GelSight Robotics SDK",
+        "project_summary": "Tools for robotic tactile sensor capture, depth reconstruction, and marker tracking.",
+        "repository": "gelsightinc/gsrobotics",
+        "repository_url": "https://github.com/gelsightinc/gsrobotics",
+        "archived": false,
+        "strength": 2
+      },
+      {
+        "login": "ZhangzrJerry",
+        "date": "2025-06-24",
+        "title": "Update reconstruction.py",
+        "url": "https://github.com/gelsightinc/gsrobotics/commit/f28f34260f580cf216ed3cc11627ef4662a72b0b",
+        "project": "GelSight Robotics SDK",
+        "project_summary": "Tools for robotic tactile sensor capture, depth reconstruction, and marker tracking.",
+        "repository": "gelsightinc/gsrobotics",
+        "repository_url": "https://github.com/gelsightinc/gsrobotics",
+        "archived": false,
+        "strength": 2
+      },
+      {
+        "login": "carolinahiguera",
+        "date": "2025-02-21",
+        "title": "updates demo forcefield",
+        "url": "https://github.com/facebookresearch/sparsh/commit/04b9868530191dc3a9d0f7e459fd2a91a480c89b",
+        "project": "Sparsh",
+        "project_summary": "Touch representation models and demos for vision-based tactile sensors.",
+        "repository": "facebookresearch/sparsh",
+        "repository_url": "https://github.com/facebookresearch/sparsh",
+        "archived": true,
+        "strength": 2
+      },
+      {
+        "login": "wx405557858",
+        "date": "2021-10-10",
+        "title": "add shadow",
+        "url": "https://github.com/facebookresearch/tacto/commit/10498c6326f86793583a2ab9fc3396fddad25c3e",
+        "project": "TACTO",
+        "project_summary": "Simulation of vision-based tactile sensors for robotics.",
+        "repository": "facebookresearch/tacto",
+        "repository_url": "https://github.com/facebookresearch/tacto",
+        "archived": true,
+        "strength": 2
+      },
+      {
+        "login": "nlepora",
+        "date": "2022-07-13",
+        "title": "commit of full repository",
+        "url": "https://github.com/nlepora/digitac-design/commit/0a5c6546609549cdb044aa91d408550836898716",
+        "project": "DigiTac",
+        "project_summary": "Design files for a DIGIT–TacTip hybrid tactile sensor.",
+        "repository": "nlepora/digitac-design",
+        "repository_url": "https://github.com/nlepora/digitac-design",
+        "archived": false,
+        "strength": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,894 @@
+{
+  "corpus": {
+    "papers": 192,
+    "with_abstract": 180,
+    "authors": 975,
+    "fetched_at_utc": "2026-11-27T18:31:38.894653+00:00",
+    "sha256": "57dd31be08ca3fd1388236e35477b0e23c8ae99d59cb7e11f6a0eb294326a744"
+  },
+  "model": "sentence-transformers/all-MiniLM-L6-v2 (ONNX, mean pooling, L2 normalization)",
+  "model_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+  "tokenizer_sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+  "hybrid": {
+    "paper_candidates_per_retriever": 25,
+    "rrf_offset": 60,
+    "evidence_tiers_high_to_low": [
+      "direct primary evidence (rule)",
+      "other or unconfirmed primary evidence",
+      "review or survey",
+      "conference report or editorial"
+    ]
+  },
+  "queries": {
+    "dexterous-touch": {
+      "text": "Tactile feedback for dexterous in-hand object manipulation with an anthropomorphic robot hand",
+      "bm25": [
+        {
+          "id": "https://openalex.org/A5007373354",
+          "name": "Tae‐Seong Kim",
+          "score": 10.83357647,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4313415271",
+              "doi": "https://doi.org/10.3390/app13010379",
+              "title": "Dexterous Object Manipulation with an Anthropomorphic Robot Hand via Natural Hand Pose Transformer and Deep Reinforcement Learning",
+              "year": 2022
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5042782149",
+          "name": "Ismael Espinoza Jaramillo",
+          "score": 10.83357647,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4313415271",
+              "doi": "https://doi.org/10.3390/app13010379",
+              "title": "Dexterous Object Manipulation with an Anthropomorphic Robot Hand via Natural Hand Pose Transformer and Deep Reinforcement Learning",
+              "year": 2022
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5076812698",
+          "name": "Jia Pan",
+          "score": 9.53601696,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4362654503",
+              "doi": "https://doi.org/10.1109/lra.2023.3264759",
+              "title": "TacGNN: Learning Tactile-Based In-Hand Manipulation With a Blind Robot Using Hierarchical Graph Neural Network",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W7203693934",
+              "doi": "https://doi.org/10.48550/arxiv.2608.15490",
+              "title": "Vision-Based Tactile Intelligence for Robotics: Sensing, Learning, and Embodied Manipulation",
+              "year": 2026
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5011237753",
+          "name": "Wang Wei Lee",
+          "score": 9.32367682,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4362654503",
+              "doi": "https://doi.org/10.1109/lra.2023.3264759",
+              "title": "TacGNN: Learning Tactile-Based In-Hand Manipulation With a Blind Robot Using Hierarchical Graph Neural Network",
+              "year": 2023
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5032508996",
+          "name": "Josie Hughes",
+          "score": 8.65517579,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4414185338",
+              "doi": "https://doi.org/10.1038/s44182-025-00034-3",
+              "title": "ADAPT-Teleop: robotic hand with human matched embodiment enables dexterous teleoperated manipulation",
+              "year": 2025
+            },
+            {
+              "id": "https://openalex.org/W4403995445",
+              "doi": "https://doi.org/10.48550/arxiv.2410.14022",
+              "title": "Language Conditioned Multi-Finger Dexterous Manipulation Enabled by Physical Compliance and Switching of Controllers",
+              "year": 2024
+            }
+          ]
+        }
+      ],
+      "embedding": [
+        {
+          "id": "https://openalex.org/A5055167945",
+          "name": "Shaowei Cui",
+          "score": 0.80690637,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4403095613",
+              "doi": "https://doi.org/10.1109/tim.2024.3472894",
+              "title": "TIT Hand: A Novel Thumb-Inspired Tactile Hand for Dexterous Fingertip Manipulation",
+              "year": 2024
+            },
+            {
+              "id": "https://openalex.org/W3173438814",
+              "doi": "https://doi.org/10.1109/tie.2021.3090697",
+              "title": "In-Hand Object Localization Using a Novel High-Resolution Visuotactile Sensor",
+              "year": 2021
+            },
+            {
+              "id": "https://openalex.org/W4407448686",
+              "doi": "https://doi.org/10.1109/tase.2025.3540913",
+              "title": "GelStereo Tip: A Spherical Fingertip Visuotactile Sensor for Multi-Finger Screwing Manipulation",
+              "year": 2025
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5100431397",
+          "name": "Rui Wang",
+          "score": 0.80690637,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4403095613",
+              "doi": "https://doi.org/10.1109/tim.2024.3472894",
+              "title": "TIT Hand: A Novel Thumb-Inspired Tactile Hand for Dexterous Fingertip Manipulation",
+              "year": 2024
+            },
+            {
+              "id": "https://openalex.org/W3173438814",
+              "doi": "https://doi.org/10.1109/tie.2021.3090697",
+              "title": "In-Hand Object Localization Using a Novel High-Resolution Visuotactile Sensor",
+              "year": 2021
+            },
+            {
+              "id": "https://openalex.org/W4407448686",
+              "doi": "https://doi.org/10.1109/tase.2025.3540913",
+              "title": "GelStereo Tip: A Spherical Fingertip Visuotactile Sensor for Multi-Finger Screwing Manipulation",
+              "year": 2025
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5015897265",
+          "name": "Nathan F. Lepora",
+          "score": 0.73331751,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W2892010946",
+              "doi": "https://doi.org/10.1109/jsen.2018.2868340",
+              "title": "Tactile Sensors for Friction Estimation and Incipient Slip Detection—Toward Dexterous Robotic Manipulation: A Review",
+              "year": 2018
+            },
+            {
+              "id": "https://openalex.org/W3102486441",
+              "doi": "https://doi.org/10.1109/tro.2020.3031245",
+              "title": "Slip Detection for Grasp Stabilization With a Multifingered Tactile Robot Hand",
+              "year": 2020
+            },
+            {
+              "id": "https://openalex.org/W2837391606",
+              "doi": "https://doi.org/10.1109/lra.2018.2852797",
+              "title": "Slip Detection With a Biomimetic Tactile Sensor",
+              "year": 2018
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5110764699",
+          "name": "Mayuka Kojima",
+          "score": 0.7326207,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W3158309013",
+              "doi": "https://doi.org/10.7210/jrsj.39.242",
+              "title": "Project on Student Editorial Committee: Report on the 38th Annual Conference of the Robotics Society of Japan (Organized Session: Robot Manipulation Based on Visual and Tactile Sensing (1/2))",
+              "year": 2021
+            },
+            {
+              "id": "https://openalex.org/W3157769628",
+              "doi": "https://doi.org/10.7210/jrsj.39.245",
+              "title": "Project on Student Editorial Committee: Report on the 38th Annual Conference of the Robotics Society of Japan (Organized Session: Robot Manipulation Based on Visual and Tactile Sensing (2/2))",
+              "year": 2021
+            },
+            {
+              "id": "https://openalex.org/W4295957498",
+              "doi": "https://doi.org/10.7210/jrsj.40.613",
+              "title": "Project on Student Editorial Committee: Report on the 39th Annual Conference of the Robotics Society of Japan (Organized Session: Robot Manipulation Based on Visual and Tactile Sensing (1/3))",
+              "year": 2022
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5001924431",
+          "name": "Zhengbo Zou",
+          "score": 0.72512506,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4387734269",
+              "doi": "https://doi.org/10.1016/j.autcon.2023.105133",
+              "title": "Dexterous manipulation of construction tools using anthropomorphic robotic hand",
+              "year": 2023
+            }
+          ]
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "https://openalex.org/A5040102350",
+          "name": "Yang Yang",
+          "score": 0.02721214,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4416513620",
+              "doi": "https://doi.org/10.1109/tim.2025.3635800",
+              "title": "A Dexterous Robotic Hand With Cost-Effective Structure-Function Integrated Tactile Fingertip for Enhanced Grasping and Robotic Palpation",
+              "year": 2025
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5080207705",
+          "name": "Ruichen Zhen",
+          "score": 0.02721214,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4416513620",
+              "doi": "https://doi.org/10.1109/tim.2025.3635800",
+              "title": "A Dexterous Robotic Hand With Cost-Effective Structure-Function Integrated Tactile Fingertip for Enhanced Grasping and Robotic Palpation",
+              "year": 2025
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5033028479",
+          "name": "Xiaojie Niu",
+          "score": 0.02720588,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7147125882",
+              "doi": "https://doi.org/10.48550/arxiv.2603.28542",
+              "title": "Feel Robot Feels: Tactile Feedback Array Glove for Dexterous Manipulation",
+              "year": 2026
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5094157157",
+          "name": "Qingwei Ben",
+          "score": 0.02720588,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7147125882",
+              "doi": "https://doi.org/10.48550/arxiv.2603.28542",
+              "title": "Feel Robot Feels: Tactile Feedback Array Glove for Dexterous Manipulation",
+              "year": 2026
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5011237753",
+          "name": "Wang Wei Lee",
+          "score": 0.01612903,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4362654503",
+              "doi": "https://doi.org/10.1109/lra.2023.3264759",
+              "title": "TacGNN: Learning Tactile-Based In-Hand Manipulation With a Blind Robot Using Hierarchical Graph Neural Network",
+              "year": 2023
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        }
+      ],
+      "hybrid_unique_candidate_papers": 44
+    },
+    "slip-detection": {
+      "text": "Detecting incipient slip from a robot fingertip during grasping",
+      "bm25": [
+        {
+          "id": "https://openalex.org/A5013317847",
+          "name": "Stephen James Redmond",
+          "score": 14.78541951,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4367044385",
+              "doi": "https://doi.org/10.36227/techrxiv.22651894.v1",
+              "title": "A Slip Detection Algorithm for Rectilinear and Rotational Movements using the PapillArray Tactile Sensor",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W2892010946",
+              "doi": "https://doi.org/10.1109/jsen.2018.2868340",
+              "title": "Tactile Sensors for Friction Estimation and Incipient Slip Detection—Toward Dexterous Robotic Manipulation: A Review",
+              "year": 2018
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5074319083",
+          "name": "David Córdova Bulens",
+          "score": 13.82874513,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4367044385",
+              "doi": "https://doi.org/10.36227/techrxiv.22651894.v1",
+              "title": "A Slip Detection Algorithm for Rectilinear and Rotational Movements using the PapillArray Tactile Sensor",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5064578694",
+          "name": "Shengjie Yao",
+          "score": 12.91700942,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4401163822",
+              "doi": "https://doi.org/10.1109/tim.2024.3436064",
+              "title": "Design of a 3-D Tactile Sensing Array for Incipient Slip Detection in Robotic Dexterous Manipulation",
+              "year": 2024
+            },
+            {
+              "id": "https://openalex.org/W4322706863",
+              "doi": "https://doi.org/10.1109/jsen.2023.3247036",
+              "title": "Simple Fabrication of Highly Sensitive Tactile Sensing Array Inlaid an Enhanced Porous Dielectric Layer for Robotic Manipulation",
+              "year": 2023
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5070950320",
+          "name": "Jianping Yu",
+          "score": 12.91700942,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4401163822",
+              "doi": "https://doi.org/10.1109/tim.2024.3436064",
+              "title": "Design of a 3-D Tactile Sensing Array for Incipient Slip Detection in Robotic Dexterous Manipulation",
+              "year": 2024
+            },
+            {
+              "id": "https://openalex.org/W4322706863",
+              "doi": "https://doi.org/10.1109/jsen.2023.3247036",
+              "title": "Simple Fabrication of Highly Sensitive Tactile Sensing Array Inlaid an Enhanced Porous Dielectric Layer for Robotic Manipulation",
+              "year": 2023
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5114422958",
+          "name": "Qiang Wang",
+          "score": 12.36922407,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            }
+          ]
+        }
+      ],
+      "embedding": [
+        {
+          "id": "https://openalex.org/A5015897265",
+          "name": "Nathan F. Lepora",
+          "score": 0.89402558,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W2837391606",
+              "doi": "https://doi.org/10.1109/lra.2018.2852797",
+              "title": "Slip Detection With a Biomimetic Tactile Sensor",
+              "year": 2018
+            },
+            {
+              "id": "https://openalex.org/W3102486441",
+              "doi": "https://doi.org/10.1109/tro.2020.3031245",
+              "title": "Slip Detection for Grasp Stabilization With a Multifingered Tactile Robot Hand",
+              "year": 2020
+            },
+            {
+              "id": "https://openalex.org/W2892010946",
+              "doi": "https://doi.org/10.1109/jsen.2018.2868340",
+              "title": "Tactile Sensors for Friction Estimation and Incipient Slip Detection—Toward Dexterous Robotic Manipulation: A Review",
+              "year": 2018
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5013317847",
+          "name": "Stephen James Redmond",
+          "score": 0.87762902,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W2892010946",
+              "doi": "https://doi.org/10.1109/jsen.2018.2868340",
+              "title": "Tactile Sensors for Friction Estimation and Incipient Slip Detection—Toward Dexterous Robotic Manipulation: A Review",
+              "year": 2018
+            },
+            {
+              "id": "https://openalex.org/W4367044385",
+              "doi": "https://doi.org/10.36227/techrxiv.22651894.v1",
+              "title": "A Slip Detection Algorithm for Rectilinear and Rotational Movements using the PapillArray Tactile Sensor",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5024560524",
+          "name": "Loredana Zollo",
+          "score": 0.84786074,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W3016926102",
+              "doi": "https://doi.org/10.1109/access.2020.2987849",
+              "title": "Methods and Sensors for Slip Detection in Robotics: A Survey",
+              "year": 2020
+            },
+            {
+              "id": "https://openalex.org/W3130235974",
+              "doi": "https://doi.org/10.1109/tmrb.2021.3060032",
+              "title": "Method for Automatic Slippage Detection With Tactile Sensors Embedded in Prosthetic Hands",
+              "year": 2021
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5045906561",
+          "name": "Rocco Antonio Romeo",
+          "score": 0.84786074,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W3016926102",
+              "doi": "https://doi.org/10.1109/access.2020.2987849",
+              "title": "Methods and Sensors for Slip Detection in Robotics: A Survey",
+              "year": 2020
+            },
+            {
+              "id": "https://openalex.org/W3130235974",
+              "doi": "https://doi.org/10.1109/tmrb.2021.3060032",
+              "title": "Method for Automatic Slippage Detection With Tactile Sensors Embedded in Prosthetic Hands",
+              "year": 2021
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5063138929",
+          "name": "Jasper Wollaston James",
+          "score": 0.82016878,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W2837391606",
+              "doi": "https://doi.org/10.1109/lra.2018.2852797",
+              "title": "Slip Detection With a Biomimetic Tactile Sensor",
+              "year": 2018
+            },
+            {
+              "id": "https://openalex.org/W3102486441",
+              "doi": "https://doi.org/10.1109/tro.2020.3031245",
+              "title": "Slip Detection for Grasp Stabilization With a Multifingered Tactile Robot Hand",
+              "year": 2020
+            }
+          ]
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "https://openalex.org/A5013317847",
+          "name": "Stephen James Redmond",
+          "score": 0.03357895,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4367044385",
+              "doi": "https://doi.org/10.36227/techrxiv.22651894.v1",
+              "title": "A Slip Detection Algorithm for Rectilinear and Rotational Movements using the PapillArray Tactile Sensor",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W2892010946",
+              "doi": "https://doi.org/10.1109/jsen.2018.2868340",
+              "title": "Tactile Sensors for Friction Estimation and Incipient Slip Detection—Toward Dexterous Robotic Manipulation: A Review",
+              "year": 2018
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5074319083",
+          "name": "David Córdova Bulens",
+          "score": 0.03357895,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4367044385",
+              "doi": "https://doi.org/10.36227/techrxiv.22651894.v1",
+              "title": "A Slip Detection Algorithm for Rectilinear and Rotational Movements using the PapillArray Tactile Sensor",
+              "year": 2023
+            },
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5015897265",
+          "name": "Nathan F. Lepora",
+          "score": 0.03025603,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W2837391606",
+              "doi": "https://doi.org/10.1109/lra.2018.2852797",
+              "title": "Slip Detection With a Biomimetic Tactile Sensor",
+              "year": 2018
+            },
+            {
+              "id": "https://openalex.org/W3102486441",
+              "doi": "https://doi.org/10.1109/tro.2020.3031245",
+              "title": "Slip Detection for Grasp Stabilization With a Multifingered Tactile Robot Hand",
+              "year": 2020
+            },
+            {
+              "id": "https://openalex.org/W2892010946",
+              "doi": "https://doi.org/10.1109/jsen.2018.2868340",
+              "title": "Tactile Sensors for Friction Estimation and Incipient Slip Detection—Toward Dexterous Robotic Manipulation: A Review",
+              "year": 2018
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5063138929",
+          "name": "Jasper Wollaston James",
+          "score": 0.03025603,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W2837391606",
+              "doi": "https://doi.org/10.1109/lra.2018.2852797",
+              "title": "Slip Detection With a Biomimetic Tactile Sensor",
+              "year": 2018
+            },
+            {
+              "id": "https://openalex.org/W3102486441",
+              "doi": "https://doi.org/10.1109/tro.2020.3031245",
+              "title": "Slip Detection for Grasp Stabilization With a Multifingered Tactile Robot Hand",
+              "year": 2020
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5114422958",
+          "name": "Qiang Wang",
+          "score": 0.02957165,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4390224394",
+              "doi": "https://doi.org/10.1109/lra.2023.3347141",
+              "title": "Robust Learning-Based Incipient Slip Detection Using the PapillArray Optical Tactile Sensor for Improved Robotic Gripping",
+              "year": 2023
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        }
+      ],
+      "hybrid_unique_candidate_papers": 36
+    },
+    "visuotactile-learning": {
+      "text": "Learning dexterous manipulation policies by combining camera observations and touch",
+      "bm25": [
+        {
+          "id": "https://openalex.org/A5052177334",
+          "name": "Qi Ye",
+          "score": 9.69106394,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7123344154",
+              "doi": "https://doi.org/10.1109/tro.2026.3651669",
+              "title": "DexRepNet++: Learning Dexterous Robotic Manipulation With Geometric and Spatial Hand-Object Representations",
+              "year": 2026
+            },
+            {
+              "id": "https://openalex.org/W7117474416",
+              "doi": "https://doi.org/10.1109/mra.2025.3642671",
+              "title": "The Developments and Challenges Toward Dexterous and Embodied Robotic Manipulation: A Survey",
+              "year": 2025
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5100566831",
+          "name": "Lin Shao",
+          "score": 9.37566109,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7123344154",
+              "doi": "https://doi.org/10.1109/tro.2026.3651669",
+              "title": "DexRepNet++: Learning Dexterous Robotic Manipulation With Geometric and Spatial Hand-Object Representations",
+              "year": 2026
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5121066509",
+          "name": "Jitendra Malik",
+          "score": 8.94931878,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7134035571",
+              "doi": "https://doi.org/10.48550/arxiv.2603.04531",
+              "title": "PTLD: Sim-to-real Privileged Tactile Latent Distillation for Dexterous Manipulation",
+              "year": 2026
+            },
+            {
+              "id": "https://openalex.org/W7164883918",
+              "doi": "https://doi.org/10.48550/arxiv.2606.17055",
+              "title": "T-Rex: Tactile-Reactive Dexterous Manipulation",
+              "year": 2026
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5014216861",
+          "name": "Michael Kaess",
+          "score": 8.75191866,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7134035571",
+              "doi": "https://doi.org/10.48550/arxiv.2603.04531",
+              "title": "PTLD: Sim-to-real Privileged Tactile Latent Distillation for Dexterous Manipulation",
+              "year": 2026
+            },
+            {
+              "id": "https://openalex.org/W4404307277",
+              "doi": "https://doi.org/10.1126/scirobotics.adl0628",
+              "title": "NeuralFeels with neural fields: Visuotactile perception for in-hand manipulation",
+              "year": 2024
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5021676288",
+          "name": "Jeannette Bohg",
+          "score": 8.69149196,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4410204269",
+              "doi": "https://doi.org/10.1109/lra.2025.3568318",
+              "title": "DexForce: Extracting Force-Informed Actions From Kinesthetic Demonstrations for Dexterous Manipulation",
+              "year": 2025
+            },
+            {
+              "id": "https://openalex.org/W7220446365",
+              "doi": "https://doi.org/10.48550/arxiv.2610.02338",
+              "title": "SoTa: Soft Tactile Skins for Dexterous Manipulation",
+              "year": 2026
+            }
+          ]
+        }
+      ],
+      "embedding": [
+        {
+          "id": "https://openalex.org/A5049349154",
+          "name": "Pieter Abbeel",
+          "score": 0.80919858,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4416530637",
+              "doi": "https://doi.org/10.48550/arxiv.2504.06156",
+              "title": "ViTaMIn: Learning Contact-Rich Tasks Through Robot-Free Visuo-Tactile Manipulation Interface",
+              "year": 2025
+            },
+            {
+              "id": "https://openalex.org/W7164587539",
+              "doi": "https://doi.org/10.48550/arxiv.2606.13677",
+              "title": "Mana: Dexterous Manipulation of Articulated Tools",
+              "year": 2026
+            },
+            {
+              "id": "https://openalex.org/W7164883918",
+              "doi": "https://doi.org/10.48550/arxiv.2606.17055",
+              "title": "T-Rex: Tactile-Reactive Dexterous Manipulation",
+              "year": 2026
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5052177334",
+          "name": "Qi Ye",
+          "score": 0.79079483,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7123344154",
+              "doi": "https://doi.org/10.1109/tro.2026.3651669",
+              "title": "DexRepNet++: Learning Dexterous Robotic Manipulation With Geometric and Spatial Hand-Object Representations",
+              "year": 2026
+            },
+            {
+              "id": "https://openalex.org/W7117474416",
+              "doi": "https://doi.org/10.1109/mra.2025.3642671",
+              "title": "The Developments and Challenges Toward Dexterous and Embodied Robotic Manipulation: A Survey",
+              "year": 2025
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5060146466",
+          "name": "Yuzhe Qin",
+          "score": 0.78984894,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4225003209",
+              "doi": "https://doi.org/10.1109/lra.2022.3196104",
+              "title": "From One Hand to Multiple Hands: Imitation Learning for Dexterous Manipulation From Single-Camera Teleoperation",
+              "year": 2022
+            },
+            {
+              "id": "https://openalex.org/W7223931230",
+              "doi": "https://doi.org/10.48550/arxiv.2610.33852",
+              "title": "AdaDexTrack: Dynamic Modulation for Adaptive and Generalizable Dexterous Manipulation Tracking",
+              "year": 2026
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5002235575",
+          "name": "Roberto Calandra",
+          "score": 0.77069888,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7140311487",
+              "doi": "https://doi.org/10.1109/lra.2026.3677716",
+              "title": "On the Importance of Tactile Sensing for Imitation Learning: A Case Study on Robotic Match Lighting",
+              "year": 2026
+            },
+            {
+              "id": "https://openalex.org/W4404307277",
+              "doi": "https://doi.org/10.1126/scirobotics.adl0628",
+              "title": "NeuralFeels with neural fields: Visuotactile perception for in-hand manipulation",
+              "year": 2024
+            },
+            {
+              "id": "https://openalex.org/W4400643993",
+              "doi": "https://doi.org/10.1109/tro.2024.3428430",
+              "title": "Evetac: An Event-Based Optical Tactile Sensor for Robotic Manipulation",
+              "year": 2024
+            }
+          ]
+        },
+        {
+          "id": "https://openalex.org/A5046683404",
+          "name": "Mark R. Cutkosky",
+          "score": 0.76037103,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4410204269",
+              "doi": "https://doi.org/10.1109/lra.2025.3568318",
+              "title": "DexForce: Extracting Force-Informed Actions From Kinesthetic Demonstrations for Dexterous Manipulation",
+              "year": 2025
+            },
+            {
+              "id": "https://openalex.org/W3006318165",
+              "doi": "https://doi.org/10.1109/lra.2020.2972881",
+              "title": "Dynamically Reconfigurable Tactile Sensor for Robotic Manipulation",
+              "year": 2020
+            },
+            {
+              "id": "https://openalex.org/W4312947301",
+              "doi": "https://doi.org/10.1109/tmech.2022.3224119",
+              "title": "Design of Active Sensing Smart Skin for Incipient Slip Detection in Robotics Applications",
+              "year": 2022
+            }
+          ]
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "https://openalex.org/A5010726528",
+          "name": "Cewu Lu",
+          "score": 0.02720588,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4415239377",
+              "doi": "https://doi.org/10.48550/arxiv.2508.14441",
+              "title": "FBI: Learning Dexterous In-hand Manipulation with Dynamic Visuotactile Shortcut Policy",
+              "year": 2025
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5012827589",
+          "name": "Yijin Chen",
+          "score": 0.02720588,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4415239377",
+              "doi": "https://doi.org/10.48550/arxiv.2508.14441",
+              "title": "FBI: Learning Dexterous In-hand Manipulation with Dynamic Visuotactile Shortcut Policy",
+              "year": 2025
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5067476038",
+          "name": "Rui Lv",
+          "score": 0.01492537,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7171452768",
+              "doi": "https://doi.org/10.48550/arxiv.2607.22530",
+              "title": "ViTacWorld: Scaling Visuo-Tactile World Models for Contact-Rich Robot Manipulation",
+              "year": 2026
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5130981548",
+          "name": "suting ni",
+          "score": 0.01492537,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W7171452768",
+              "doi": "https://doi.org/10.48550/arxiv.2607.22530",
+              "title": "ViTacWorld: Scaling Visuo-Tactile World Models for Contact-Rich Robot Manipulation",
+              "year": 2026
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        },
+        {
+          "id": "https://openalex.org/A5043295239",
+          "name": "Yashraj Narang",
+          "score": 0.01449275,
+          "evidence": [
+            {
+              "id": "https://openalex.org/W4409395271",
+              "doi": "https://doi.org/10.1109/tro.2025.3547267",
+              "title": "TacSL: A Library for Visuotactile Sensor Simulation and Learning",
+              "year": 2025
+            }
+          ],
+          "lead_evidence_tier": "direct primary evidence (rule)"
+        }
+      ],
+      "hybrid_unique_candidate_papers": 44
+    }
+  }
+}

@@ -1,0 +1,8 @@
+.venv/
+.venv-rag/
+__pycache__/
+model/
+.env
+
+web/results.js
+data/robotics-vectors.npz

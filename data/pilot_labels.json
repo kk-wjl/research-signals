@@ -1,0 +1,104 @@
+{
+  "dexterous-touch": {
+    "W2892010946": [
+      1,
+      "Relevant review on friction and slip sensing, rather than a primary in-hand manipulation result."
+    ],
+    "W3158309013": [
+      0,
+      "Conference session report. Authorship does not establish the requested research contribution."
+    ],
+    "W4313415271": [
+      1,
+      "Primary work on an anthropomorphic hand, without tactile feedback established in the evidence."
+    ],
+    "W4362654503": [
+      2,
+      "Tactile features drive the policy for real in-hand manipulation with an anthropomorphic hand."
+    ],
+    "W4387734269": [
+      1,
+      "Title supports dexterous tool manipulation. The corpus evidence does not establish tactile feedback."
+    ],
+    "W4403095613": [
+      2,
+      "The novel tactile robot hand uses fingertip sensing for closed-loop dexterous manipulation."
+    ],
+    "W4414185338": [
+      1,
+      "Dexterous hand and teleoperation. The abstract emphasizes physical embodiment, not tactile feedback."
+    ],
+    "W4416513620": [
+      1,
+      "Original research on a tactile dexterous hand, but the experiments focus on grasping, slip monitoring, and palpation rather than in-hand reorientation."
+    ],
+    "W7147125882": [
+      1,
+      "Original tactile feedback glove for teleoperating dexterous tasks. The abstract does not establish in-hand object manipulation."
+    ]
+  },
+  "slip-detection": {
+    "W2837391606": [
+      1,
+      "Primary tactile slip study, but the evidence describes static versus slipping objects, rather than onset before gross slip."
+    ],
+    "W2892010946": [
+      1,
+      "On-topic friction and incipient slip review, without primary method evidence on this card."
+    ],
+    "W3016926102": [
+      1,
+      "On-topic survey, without primary incipient-slip method evidence on this card."
+    ],
+    "W4367044385": [
+      2,
+      "Detects incipient slip before gross slip using a tactile array."
+    ],
+    "W4390224394": [
+      2,
+      "Learning-based incipient-slip detection using an optical tactile sensor."
+    ],
+    "W4401163822": [
+      2,
+      "A new tactile array for detecting incipient slip in robotic manipulation."
+    ]
+  },
+  "visuotactile-learning": {
+    "W4225003209": [
+      1,
+      "Dexterous imitation learning and a camera, but no tactile modality in the evidence."
+    ],
+    "W4410204269": [
+      1,
+      "Force-informed demonstration learning. The evidence does not establish camera-and-touch fusion."
+    ],
+    "W4416530637": [
+      2,
+      "A joint visual and tactile sensing interface for learning contact-rich manipulation tasks."
+    ],
+    "W7123344154": [
+      1,
+      "Dexterous reinforcement learning with geometry and cameras, without touch established."
+    ],
+    "W7134035571": [
+      1,
+      "Tactile policy learning, but camera observations are not established in the corpus evidence."
+    ],
+    "W7140311487": [
+      2,
+      "Explicit multimodal visuotactile imitation learning for contact-rich manipulation."
+    ],
+    "W4415239377": [
+      2,
+      "Fuses tactile features and visual observations to train a policy evaluated on dexterous in-hand manipulation."
+    ],
+    "W7171452768": [
+      2,
+      "Uses paired visual and tactile trajectories to build a world model and improve contact-rich manipulation policies."
+    ],
+    "W4409395271": [
+      2,
+      "Table IV and Figure 9 compare policies trained with tactile images, wrist camera images, and both modalities on contact-rich placement and insertion."
+    ]
+  }
+}

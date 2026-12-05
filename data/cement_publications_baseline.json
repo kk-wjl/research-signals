@@ -1,0 +1,51 @@
+{
+  "captured_on": "2026-11-27",
+  "goal": "I want to meet researchers who have scaled low-carbon cement into plant trials so I can ask what had to change between the lab and the cement plant.",
+  "topic": "low-carbon cement",
+  "queries": ["low-carbon cement plant trials", "low-carbon cement"],
+  "papers_checked": 34,
+  "people": [
+    {
+      "id": "A5011639398",
+      "name": "Karen Louise Scrivener",
+      "profile_url": "https://openalex.org/A5011639398",
+      "fit": {
+        "text": "“The paper presents the follow-up of an industrial trial carried out in Cuba to produce 130 tonnes of the new cement at a cement plant.”",
+        "paper": {"title": "Industrial trial to produce a low clinker, low carbon cement", "year": 2015, "url": "https://doi.org/10.3989/mc.2015.00614"}
+      },
+      "recent": {"title": "Dataset for \"Mechano-thermal activation of kaolinitic clay for low carbon cement\"", "date": "2026-09-15", "url": "https://doi.org/10.5281/zenodo.21679135"},
+      "opener": {
+        "text": "What specific adjustments in the cement formulation or process parameters were made during the industrial trial to ensure stability and performance at the plant scale?",
+        "paper": {"title": "Industrial trial to produce a low clinker, low carbon cement", "year": 2015, "url": "https://doi.org/10.3989/mc.2015.00614"}
+      }
+    },
+    {
+      "id": "A5017345964",
+      "name": "Sofía Sánchez Berriel",
+      "profile_url": "https://openalex.org/A5017345964",
+      "fit": {
+        "text": "“The paper presents the follow-up of an industrial trial carried out in Cuba to produce 130 tonnes of the new cement at a cement plant.”",
+        "paper": {"title": "Industrial trial to produce a low clinker, low carbon cement", "year": 2015, "url": "https://doi.org/10.3989/mc.2015.00614"}
+      },
+      "recent": {"title": "Environmental impacts of thermally activated clays for low carbon cement production", "date": "2026-05-08", "url": "https://doi.org/10.1016/j.cemconres.2026.108267"},
+      "opener": {
+        "text": "How did the team address potential differences in raw material availability or local supply chains during the cement production trial in Cuba?",
+        "paper": {"title": "Industrial trial to produce a low clinker, low carbon cement", "year": 2015, "url": "https://doi.org/10.3989/mc.2015.00614"}
+      }
+    },
+    {
+      "id": "A5003300329",
+      "name": "Urs Heierli",
+      "profile_url": "https://openalex.org/A5003300329",
+      "fit": {
+        "text": "“Main outcomes show that projected demand could be satisfied either by adding new cement plants—at a high environmental impact and unprofitable performance— or by introducing LC 3 strategy.”",
+        "paper": {"title": "Limestone calcined clay cement as a low-carbon solution to meet expanding cement demand in emerging economies", "year": 2017, "url": "https://doi.org/10.1016/j.deveng.2017.06.001"}
+      },
+      "recent": null,
+      "opener": {
+        "text": "What criteria were used to determine that the LC 3 strategy was more viable than building new cement plants in emerging economies?",
+        "paper": {"title": "Limestone calcined clay cement as a low-carbon solution to meet expanding cement demand in emerging economies", "year": 2017, "url": "https://doi.org/10.1016/j.deveng.2017.06.001"}
+      }
+    }
+  ]
+}

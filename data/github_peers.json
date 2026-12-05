@@ -1,0 +1,675 @@
+{
+  "fetched_on": "2026-11-27",
+  "commits_per_repository": 16,
+  "repositories": [
+    {
+      "repo": "leap-hand/LEAP_Hand_API",
+      "name": "LEAP Hand API",
+      "summary": "Control APIs and SDK examples for the LEAP dexterous robot hand.",
+      "topics": [
+        "dexterous-hand"
+      ],
+      "archived": false,
+      "commits": [
+        {
+          "login": "saucesaft",
+          "date": "2025-10-20",
+          "title": "bugfix",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/0392cfb2a302ea39a6e41ff21d4203b300e6feec"
+        },
+        {
+          "login": "ThomasDuvinage",
+          "date": "2025-10-17",
+          "title": "doc(readme): add C++ link",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/c300adafe14cd087cab923f0a2232330f8b72afc"
+        },
+        {
+          "login": "ThomasDuvinage",
+          "date": "2025-10-17",
+          "title": "doc(readme): update compilation information",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/b8c8190f4bb0533a36d5e192a060f060bcd38ed9"
+        },
+        {
+          "login": "ThomasDuvinage",
+          "date": "2025-10-17",
+          "title": "refactor: move src to src folder | consider include changes",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/9f0300134c9e91b6d8d8fead8f52d4bb0faaa0c5"
+        },
+        {
+          "login": "ThomasDuvinage",
+          "date": "2025-10-17",
+          "title": "refactor: move include to include folder",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/5eac5f363f34de56e63e74e5ad4949b1e786ae80"
+        },
+        {
+          "login": "ThomasDuvinage",
+          "date": "2025-10-17",
+          "title": "feat: use cmake instead of makefile",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/12558d147f8670949e2502d06d230f977d6bf642"
+        },
+        {
+          "login": "ThomasDuvinage",
+          "date": "2025-10-17",
+          "title": "clean: remove Eigen headers",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/56cfa93e00ee9ab1b572589060231d90bf61e337"
+        },
+        {
+          "login": "Lucky7Chess",
+          "date": "2025-07-26",
+          "title": "adding fastsyncread to ros2",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/574bbc1505bc73d935bd4cdd5b7b4bb90e8d5002"
+        },
+        {
+          "login": "Lucky7Chess",
+          "date": "2025-07-26",
+          "title": "updating ros1 for fastsyncread as well",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/de59d97ee417d0ad210f4090403fb952ab652ff9"
+        },
+        {
+          "login": "Lucky7Chess",
+          "date": "2025-07-26",
+          "title": "readability update",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/c4dc9483e067a9112ccd68a4936efc7c7e2ed88a"
+        },
+        {
+          "login": "Lucky7Chess",
+          "date": "2025-07-26",
+          "title": "updating readme with serial permissions fix",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/6857a15d86cee9a31e3e14abaaaa77f6f7211817"
+        },
+        {
+          "login": "Lucky7Chess",
+          "date": "2025-07-02",
+          "title": "Update readme.md",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/959570394f6622bf06faa3f00acea04c5dbfbfa4"
+        },
+        {
+          "login": "Lucky7Chess",
+          "date": "2025-07-02",
+          "title": "Update readme.md",
+          "url": "https://github.com/leap-hand/LEAP_Hand_API/commit/3eaf4bb2d84f5970779f8613feeb7fe93c69c705"
+        }
+      ]
+    },
+    {
+      "repo": "wengmister/BiDexHand",
+      "name": "BiDexHand",
+      "summary": "Hardware files and assembly materials for a biomimetic dexterous hand.",
+      "topics": [
+        "dexterous-hand"
+      ],
+      "archived": false,
+      "commits": [
+        {
+          "login": "UAV-Pilot",
+          "date": "2025-11-23",
+          "title": "Update BOM.md: fix typos in 2 items",
+          "url": "https://github.com/wengmister/BiDexHand/commit/dd25ae449d41a5af678098ea659a73be5f05df5d"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-10-09",
+          "title": "Update BOM links",
+          "url": "https://github.com/wengmister/BiDexHand/commit/0f50498626e5f02cdc10c44cb2c18d4e7b3bb45e"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-10-09",
+          "title": "Added CITATION",
+          "url": "https://github.com/wengmister/BiDexHand/commit/39fce8ed7c9040d59cbcccaa1489cf7b5a26970b"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-10-09",
+          "title": "STEP update",
+          "url": "https://github.com/wengmister/BiDexHand/commit/04e9f4ef2de7fe17f50fcf9a6ad6fa0f87bfb112"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-10-09",
+          "title": "STL and BOM updates",
+          "url": "https://github.com/wengmister/BiDexHand/commit/c3e64a378c9d495d640d326d63e1940de3c1eaa7"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-10-09",
+          "title": "Updated README",
+          "url": "https://github.com/wengmister/BiDexHand/commit/89ab8ccce89adf5716b794b7bc003a53d2aef0e4"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-10-09",
+          "title": "Updated V4 BOM",
+          "url": "https://github.com/wengmister/BiDexHand/commit/406c892b263bab09675ca53611a4b2eac9935615"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-07-12",
+          "title": "BOM v4 updates",
+          "url": "https://github.com/wengmister/BiDexHand/commit/5f585053b60108c2d543572de0269244888ced71"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-07-12",
+          "title": "README v4 update",
+          "url": "https://github.com/wengmister/BiDexHand/commit/fb4e5b84303124ce4a987f3db936dd3614236272"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-06-26",
+          "title": "Adding rp2040 scripts",
+          "url": "https://github.com/wengmister/BiDexHand/commit/196a9403855addd2fa8a651ea912833dd0c13509"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-06-26",
+          "title": "V4 CAD updates",
+          "url": "https://github.com/wengmister/BiDexHand/commit/2836796c89e944e73232c0c7851e8835ec383ce5"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-04-22",
+          "title": "URDF update and arxiv preprint",
+          "url": "https://github.com/wengmister/BiDexHand/commit/1a691bd8f07f8135fd9232da32905223edff5d88"
+        },
+        {
+          "login": "wengmister",
+          "date": "2025-04-14",
+          "title": "Updated VR setup in README",
+          "url": "https://github.com/wengmister/BiDexHand/commit/51301147790283b90e5836a4653a6ef5665bc95b"
+        }
+      ]
+    },
+    {
+      "repo": "real-stanford/DexUMI",
+      "name": "DexUMI",
+      "summary": "Code and tooling for collecting data and learning dexterous manipulation.",
+      "topics": [
+        "dexterous-hand"
+      ],
+      "archived": false,
+      "commits": [
+        {
+          "login": "doublehan07",
+          "date": "2026-04-18",
+          "title": "Update bibtex.",
+          "url": "https://github.com/real-stanford/DexUMI/commit/acddb8f8a89a8f0186868bbec44306eb7808114a"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-10-02",
+          "title": "Fix BibTeX formatting in README for improved syntax highlighting",
+          "url": "https://github.com/real-stanford/DexUMI/commit/e3f7305be2db8fd592f7ad4a5a6d6638eedbba3f"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-10-02",
+          "title": "Update BibTeX citation format in README for consistency",
+          "url": "https://github.com/real-stanford/DexUMI/commit/3deb96cf81d8babf2164a45bda7a74c8f85c1acb"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-10-02",
+          "title": "Add spacing in README for improved readability",
+          "url": "https://github.com/real-stanford/DexUMI/commit/8c7e2a09664c92270e37e197edaf619815a25d93"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-10-02",
+          "title": "Update README to include CoRL 2025 and add data collection link; include BibTeX citation for the paper",
+          "url": "https://github.com/real-stanford/DexUMI/commit/c664aa9197550c95d9789d9719570996e62faa58"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-07-01",
+          "title": "Fix recording script if no reference dir founded",
+          "url": "https://github.com/real-stanford/DexUMI/commit/56b8fc7b219d3932e114033c6d8d918da7cae422"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-30",
+          "title": "Update paper link in README to point to the latest version",
+          "url": "https://github.com/real-stanford/DexUMI/commit/6cbbdcbb40703d23a428c4117f328e0d51bee975"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "Update README for optimization result visualization",
+          "url": "https://github.com/real-stanford/DexUMI/commit/573b377622c1a32a8bd6fe03a1fa2919717be049"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "add readme for hardware optimization",
+          "url": "https://github.com/real-stanford/DexUMI/commit/957ac73039856066508dccd3efbc82160586344d"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "Add inspire optimization results",
+          "url": "https://github.com/real-stanford/DexUMI/commit/bd0f00b29c56492c27fc1c47744a07679ed5a5f5"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "Fix paper link in README",
+          "url": "https://github.com/real-stanford/DexUMI/commit/ce056abe36c19fde9f7adf50939c79c8f9008289"
+        },
+        {
+          "login": "doublehan07",
+          "date": "2025-05-29",
+          "title": "Update the embedded firmware files.",
+          "url": "https://github.com/real-stanford/DexUMI/commit/6605ba3d2135d17e31e6c6ca028d2d60ebcf5726"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "Add sample data link for testing data generation pipeline",
+          "url": "https://github.com/real-stanford/DexUMI/commit/9498d78dd8aafbf5b86e349a8e37d5889f7f35d6"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "Fix link to Deployment Guide in README",
+          "url": "https://github.com/real-stanford/DexUMI/commit/7cf2b788f38bc0968829f3e78568caa74dc2f61e"
+        },
+        {
+          "login": "doublehan07",
+          "date": "2025-05-29",
+          "title": "Update the README.",
+          "url": "https://github.com/real-stanford/DexUMI/commit/9364d27d2ffc7f43b16651ba7c7ae266c78339a2"
+        },
+        {
+          "login": "mengdaxu",
+          "date": "2025-05-29",
+          "title": "Fix links in README and update guide references",
+          "url": "https://github.com/real-stanford/DexUMI/commit/cd4ae392b6e23571dbe1e7d0d7b202b7979e2423"
+        }
+      ]
+    },
+    {
+      "repo": "facebookresearch/tacto",
+      "name": "TACTO",
+      "summary": "Simulation of vision-based tactile sensors for robotics.",
+      "topics": [
+        "tactile-sensing"
+      ],
+      "archived": true,
+      "commits": [
+        {
+          "login": "robertocalandra",
+          "date": "2022-02-17",
+          "title": "Update README.md",
+          "url": "https://github.com/facebookresearch/tacto/commit/a21d0c4626d74a546d94859226c2fea348babb6a"
+        },
+        {
+          "login": "wx405557858",
+          "date": "2021-10-28",
+          "title": "Update train.py",
+          "url": "https://github.com/facebookresearch/tacto/commit/ee2d6e2d7a9483b13a820288a036aa6443a39e80"
+        },
+        {
+          "login": "wx405557858",
+          "date": "2021-10-10",
+          "title": "add shadow",
+          "url": "https://github.com/facebookresearch/tacto/commit/10498c6326f86793583a2ab9fc3396fddad25c3e"
+        },
+        {
+          "login": "wx405557858",
+          "date": "2021-10-10",
+          "title": "add shadow rendering",
+          "url": "https://github.com/facebookresearch/tacto/commit/fa75c2dea2a5c8796ef58199f26132b7e20de957"
+        },
+        {
+          "login": "wx405557858",
+          "date": "2021-09-05",
+          "title": "add .train()/.eval()",
+          "url": "https://github.com/facebookresearch/tacto/commit/fdea5f861f8467f32740c1d05568c9eeb0895d47"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2021-08-06",
+          "title": "Update __init__.py",
+          "url": "https://github.com/facebookresearch/tacto/commit/71c9501f4303f37607487c502acb5e9f1884cdf1"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2021-08-06",
+          "title": "Update RollingEnv.py",
+          "url": "https://github.com/facebookresearch/tacto/commit/3676af12108a76879f5faece67b72d7e05e6a3ac"
+        },
+        {
+          "login": "wx405557858",
+          "date": "2021-04-26",
+          "title": "update requirements for omegaconf & hydra-core",
+          "url": "https://github.com/facebookresearch/tacto/commit/c283c9fa9f639bbf3e3fa5795a20e478876b988d"
+        },
+        {
+          "login": "wx405557858",
+          "date": "2021-04-26",
+          "title": "add OS recommendation",
+          "url": "https://github.com/facebookresearch/tacto/commit/3bda14fb6e377bf6d32c99cbd798705fc2122412"
+        },
+        {
+          "login": "mees",
+          "date": "2021-01-06",
+          "title": "add check to avoid crash with dummy links",
+          "url": "https://github.com/facebookresearch/tacto/commit/8c5e1c5b141c9f9afd31fb223fe1dac1a69cb8e1"
+        },
+        {
+          "login": "mees",
+          "date": "2020-12-31",
+          "title": "set max line length in black to 119 to be consistent with flake8",
+          "url": "https://github.com/facebookresearch/tacto/commit/4261b74a3bf9f35221866b887b8f0c9d09346bfc"
+        }
+      ]
+    },
+    {
+      "repo": "facebookresearch/digit-interface",
+      "name": "DIGIT Interface",
+      "summary": "Software interface for the DIGIT vision-based tactile sensor.",
+      "topics": [
+        "tactile-sensing"
+      ],
+      "archived": true,
+      "commits": [
+        {
+          "login": "robertocalandra",
+          "date": "2020-11-16",
+          "title": "updated readme",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/2cdb51c242866226a1e8d7fceda55da49e9fd8d6"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2020-06-23",
+          "title": "added link to pypi",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/b5ee25bdc0c1b88549b2805117d912b88f08c42b"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2020-06-22",
+          "title": "- Added Pypi support",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/57ca907ef056267f2f58d9de3ad51045f35428e3"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2020-06-01",
+          "title": "fixed readme",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/90deec329111e6a420d4743e769dbd6ca9f099c4"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2020-04-17",
+          "title": "updated bibtex",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/959f8b8629348329741622e174a091cbff001c2c"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2020-04-17",
+          "title": "updated readme",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/72ec7270b625e614a958c5f5e7c94e90f13eafe2"
+        },
+        {
+          "login": "robertocalandra",
+          "date": "2020-04-01",
+          "title": "updated readme",
+          "url": "https://github.com/facebookresearch/digit-interface/commit/36dc4b5996c18fa3bc354a7bb8d0b0580adcbdcb"
+        }
+      ]
+    },
+    {
+      "repo": "nlepora/digitac-design",
+      "name": "DigiTac",
+      "summary": "Design files for a DIGIT–TacTip hybrid tactile sensor.",
+      "topics": [
+        "tactile-sensing"
+      ],
+      "archived": false,
+      "commits": [
+        {
+          "login": "nlepora",
+          "date": "2022-07-13",
+          "title": "commit of full repository",
+          "url": "https://github.com/nlepora/digitac-design/commit/0a5c6546609549cdb044aa91d408550836898716"
+        },
+        {
+          "login": "nlepora",
+          "date": "2022-07-13",
+          "title": "Initial commit",
+          "url": "https://github.com/nlepora/digitac-design/commit/eb531d1c7e1aa0783bb87e887c988cc4527924b6"
+        }
+      ]
+    },
+    {
+      "repo": "facebookresearch/sparsh",
+      "name": "Sparsh",
+      "summary": "Touch representation models and demos for vision-based tactile sensors.",
+      "topics": [
+        "tactile-sensing"
+      ],
+      "archived": true,
+      "commits": [
+        {
+          "login": "carolinahiguera",
+          "date": "2025-02-27",
+          "title": "Update README.md",
+          "url": "https://github.com/facebookresearch/sparsh/commit/fee6a05a97330eca014b59c71ac41596fe3974a7"
+        },
+        {
+          "login": "carolinahiguera",
+          "date": "2025-02-21",
+          "title": "updates demo forcefield",
+          "url": "https://github.com/facebookresearch/sparsh/commit/04b9868530191dc3a9d0f7e459fd2a91a480c89b"
+        },
+        {
+          "login": "akashsharma02",
+          "date": "2024-10-24",
+          "title": "Public release commit",
+          "url": "https://github.com/facebookresearch/sparsh/commit/e1a971949ac2aae7069a52d5d558a930b8ec0e68"
+        }
+      ]
+    },
+    {
+      "repo": "Chestnut-Robotics/aero-hand-open",
+      "name": "Aero Hand Open",
+      "summary": "Firmware, SDK, and hardware for a tendon-driven dexterous hand.",
+      "topics": [
+        "dexterous-hand"
+      ],
+      "archived": false,
+      "commits": [
+        {
+          "login": "actinbrandnew",
+          "date": "2026-09-15",
+          "title": "Add manual servo offset calibration for tendon setup variations (#49)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/7bb2f23485a7d440960c21046da642de132b7745"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-09-12",
+          "title": "Point X link at @ChestnutRobotic (#57)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/b8cb1f1b67bff6f9e57385db191080e69e9d5b1d"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-09-11",
+          "title": "Rebrand TetherIA → Chestnut Robotics; move links to the chestnut-robotics org (#55)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/eb63dfd33ab6f81caddf749cf2b6cc97c08c3bc4"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-09-11",
+          "title": "Add arXiv paper link and citation to README (#54)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/47d412ce4409dbb87299ed1105bf4c71d775e435"
+        },
+        {
+          "login": "Nan-Tetheria",
+          "date": "2026-07-30",
+          "title": "Remove private-repo dependencies from RL Z-rotation deploy guide",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/d17c6883ef1b816580eb59e7c2022c1b7e822603"
+        },
+        {
+          "login": "jonowulff",
+          "date": "2026-07-28",
+          "title": "assembly instructions (#50)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/c8849866ed5fcb0048033c1b43fbb040682ed84c"
+        },
+        {
+          "login": "Nan-Tetheria",
+          "date": "2026-06-19",
+          "title": "Document ideal printed weight of the rotation block",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/7084ad3203545796f0f915fb8c3f1ac0f23a4315"
+        },
+        {
+          "login": "Nan-Tetheria",
+          "date": "2026-06-19",
+          "title": "Add 3D-printable parts for Z-rotation policy deployment",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/9280352cd3a82b6f99062d8f53ac0a7e9670f452"
+        },
+        {
+          "login": "aidantether",
+          "date": "2026-04-16",
+          "title": "Fix Onshape link in README (#45)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/b27463c2180d5a92fbc52b1d87d2cbeebc0b97ff"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-03-13",
+          "title": "add G1_Open_Unitree_Converter for unitree g1 (#44)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/81ad982d1bb3ffe14738a3b89e21b3595c0edd33"
+        },
+        {
+          "login": "mohitydv09",
+          "date": "2026-02-26",
+          "title": "Auto sync/ind2mono 20260225 (#43)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/6a3022d37a31d9cb8e01fbb3694a1b027f40afb7"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-02-25",
+          "title": "update firmware 0.1.5 (#42)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/a39be5690b0a4f1a45e970d9fea1aa0a02b6be81"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-02-09",
+          "title": "Firmware v0.1.4 (#41)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/495c161896dcc336ede10ac094eedab31723c98c"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-01-26",
+          "title": "fix sim_rl instructions and install (#39)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/66af852d476170060edc2bafe870f52c467a6662"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2026-01-22",
+          "title": "Auto-sync/ind2mono-20260120 (#38)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/5726320a883f335fdfbbc4e63d55285935e34e73"
+        },
+        {
+          "login": "xu-joe-dong",
+          "date": "2025-12-12",
+          "title": "release: firmware, ros2, sdk (#37)",
+          "url": "https://github.com/Chestnut-Robotics/aero-hand-open/commit/890c98ba171f85125782af7e3d9a30e02aadf70e"
+        }
+      ]
+    },
+    {
+      "repo": "gelsightinc/gsrobotics",
+      "name": "GelSight Robotics SDK",
+      "summary": "Tools for robotic tactile sensor capture, depth reconstruction, and marker tracking.",
+      "topics": [
+        "tactile-sensing"
+      ],
+      "archived": false,
+      "commits": [
+        {
+          "login": "Svhugani",
+          "date": "2025-06-25",
+          "title": "Update README.md",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/321d6a22da64529138ff10237335038fd8c5189f"
+        },
+        {
+          "login": "Svhugani",
+          "date": "2025-06-25",
+          "title": "Add dual camera support with configuration updates and UI enhancements",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/3d04bc43cb716e89579ed844486de251b0fefbf4"
+        },
+        {
+          "login": "ZhangzrJerry",
+          "date": "2025-06-24",
+          "title": "Update reconstruction.py",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/f28f34260f580cf216ed3cc11627ef4662a72b0b"
+        },
+        {
+          "login": "ZhangzrJerry",
+          "date": "2025-06-24",
+          "title": "Update poisson_solver.py",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/6b98bd3ee70e1763b6e914a51579cbb94908e326"
+        },
+        {
+          "login": "mkimojohnson",
+          "date": "2025-05-27",
+          "title": "Refreshed demo code and documentation.",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/0b075f689dcded29cc8bb2bdc470ac269ac0efb4"
+        },
+        {
+          "login": "mkimojohnson",
+          "date": "2025-05-27",
+          "title": "Cleaning up repository for new 2025 code",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/134495d3ccaecd008d021b1f872c53305266482b"
+        },
+        {
+          "login": "abby-GelSight",
+          "date": "2024-04-11",
+          "title": "Update CITATION.cff",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/3104037a12bca7b98ad939a85a467a48ad4eac8b"
+        },
+        {
+          "login": "abby-GelSight",
+          "date": "2024-04-10",
+          "title": "Update README.md",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/e2f9ab38bff5b99d7e54426987eb5d7cdaae8188"
+        },
+        {
+          "login": "gelsightinc",
+          "date": "2023-10-11",
+          "title": "Update README.md",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/1abaa6987796e93a5c63bf30f8baf464a3e97805"
+        },
+        {
+          "login": "gelsightinc",
+          "date": "2023-10-11",
+          "title": "Update README.md with video",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/ed64a40c7add5c448301c07d9cb7befec46ccb43"
+        },
+        {
+          "login": "gelsightinc",
+          "date": "2023-10-11",
+          "title": "Trying to embed a video in the README",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/df8f239011dda0ee9c662ee53df34d759fa75340"
+        },
+        {
+          "login": "gelsightinc",
+          "date": "2023-10-11",
+          "title": "Added demo video for show3d",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/57dd213738dfc7a0594719674120ef4c4853f963"
+        },
+        {
+          "login": "gelsightinc",
+          "date": "2023-10-11",
+          "title": "updating examples and instructions.",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/540c85265673dc27259dafdc4672b075aa0501ef"
+        },
+        {
+          "login": "gelsightinc",
+          "date": "2023-10-11",
+          "title": "updated show3d.py",
+          "url": "https://github.com/gelsightinc/gsrobotics/commit/1c5850f1902cdcd7850015c38e527cfad75692fd"
+        }
+      ]
+    }
+  ]
+}

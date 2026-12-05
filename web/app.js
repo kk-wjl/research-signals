@@ -1,0 +1,589 @@
+"use strict";
+
+const find = id => document.getElementById(id);
+const BATCH_SIZE = 5;
+const RECOMMENDATION_LIMIT = 25;
+const EDUCATION_LABELS = {bachelor: "Bachelor’s", master: "Master’s", phd: "PhD"};
+
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function externalLink(text, href, className) {
+  const link = make("a", text, className);
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function renderResearchAnswer(output, data) {
+  const claims = data.claims.map(claim => {
+    const paragraph = make("p", claim.text + " ");
+    const cite = externalLink("[" + claim.paper.id + "]", claim.paper.url, "qa-citation");
+    cite.setAttribute("aria-label", "Source " + claim.paper.id + ", " + claim.paper.title);
+    paragraph.append(cite);
+    return paragraph;
+  });
+  output.replaceChildren(...claims);
+  if (data.message) output.append(make("p", data.message));
+  if (!claims.length) return;
+
+  const evidence = make("details", undefined, "qa-evidence");
+  evidence.append(make("summary", "View cited evidence"));
+  const shown = new Set();
+  for (const {paper, quote} of data.claims) {
+    const key = paper.id + "\n" + quote;
+    if (shown.has(key)) continue;
+    shown.add(key);
+    const title = "[" + paper.id + "] " + paper.title + (paper.year ? " (" + paper.year + ")" : "");
+    evidence.append(externalLink(title, paper.url, "paper"), make("blockquote", quote));
+  }
+  output.append(evidence);
+}
+
+function researcherQuestions(author, topic, workIds) {
+  const panel = make("details", undefined, "research-qa");
+  const summary = make("summary", "Why this researcher?");
+  summary.setAttribute("aria-label", "Why this researcher? " + author.name);
+  const form = make("form", undefined, "qa-form");
+  const field = make("label", "Ask about " + author.name);
+  const question = make("input");
+  question.type = "text";
+  question.required = true;
+  question.minLength = 8;
+  question.maxLength = 400;
+  question.placeholder = "e.g. What did their research test?";
+  field.append(question);
+  const submit = make("button", "Ask", "search-submit");
+  submit.type = "submit";
+  form.append(field, submit);
+
+  const status = make("p", "", "search-status");
+  status.setAttribute("role", "status");
+  const output = make("div", undefined, "qa-answer");
+  panel.append(summary, form, status, output);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    status.classList.remove("notice");
+    output.replaceChildren();
+    status.textContent = "Checking the researcher’s publications…";
+    try {
+      const response = await fetch("/api/research/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({author: author.profile_url.split("/").pop(), topic, question: question.value.trim(), work_ids: workIds})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not answer the question.");
+      renderResearchAnswer(output, data);
+      const count = data.papers_checked;
+      status.textContent = count + (count === 1 ? " publication checked" : " publications checked");
+    } catch (error) {
+      status.classList.add("notice");
+      status.textContent = error instanceof Error && !(error instanceof SyntaxError || error instanceof TypeError)
+        ? error.message : "Could not reach the answer service. Try again shortly.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  return panel;
+}
+
+function evidenceSection(label, content, source) {
+  const section = make("div");
+  const detail = make("dd");
+  detail.append(content);
+  if (source) {
+    detail.append(externalLink(source.title, source.url, "discovery-source"));
+    const metadata = [source.type && workTypeLabel(source.type), source.venue,
+      source.date ? publicationDate.format(new Date(source.date)) : source.year].filter(Boolean);
+    if (metadata.length) detail.append(make("p", metadata.join(" · "), "work-meta"));
+    if (source.work_topic) detail.append(make("p", "OpenAlex topic · " + source.work_topic, "work-meta"));
+  }
+  section.append(make("dt", label), detail);
+  return section;
+}
+
+const publicationDate = new Intl.DateTimeFormat("en", {dateStyle: "medium", timeZone: "UTC"});
+
+function officialEvidence(sources) {
+  const list = make("ul", undefined, "official-evidence");
+  for (const source of sources) {
+    const item = make("li");
+    const kind = [source.type, source.label];
+    if (source.date) kind.push(publicationDate.format(new Date(source.date)));
+    item.append(
+      make("p", kind.join(" · "), "source-kind"),
+      make("p", source.excerpt),
+      externalLink(source.title, source.url, "discovery-source")
+    );
+    list.append(item);
+  }
+  return list;
+}
+
+function renderLiveResults(search, showWeb) {
+  const {data} = search;
+  const people = showWeb ? data.web.people : data.people;
+  search.showWeb = showWeb;
+  const start = search.batch * BATCH_SIZE;
+  const baseline = new Set(data.people.map(author => author.id));
+  const period = data.publication_window;
+  const rows = people.slice(start, start + BATCH_SIZE).map((author, index) => {
+    const item = make("li", undefined, "rank");
+    const number = make("span", String(index + 1), "rank-number");
+    number.setAttribute("aria-hidden", "true");
+    const details = make("div");
+    const heading = make("div", undefined, "person-line");
+    const profile = /^A\d{1,16}$/.test(author.id) && !author.website_only
+      ? expandableProfile(author, search)
+      : null;
+    heading.append(profile?.button || externalLink(author.name, author.profile_url, "person-name"));
+    if (author.orcid_url) heading.append(externalLink("ORCID", author.orcid_url, "person-affiliation"));
+    if (showWeb && !baseline.has(author.id)) heading.append(make("span", "Added with websites", "grade"));
+    details.append(heading);
+    const country = countryNames.get(author.affiliation_country) || author.affiliation_country;
+    const affiliation = [author.affiliation_on_lead_work, country].filter(Boolean);
+    if (affiliation.length) {
+      details.append(make("div", affiliation.join(", ") + " · affiliation on work", "person-affiliation"));
+    }
+    if (author.role_evidence) {
+      const {title, organization, source, url} = author.role_evidence;
+      const role = make("div", [title, organization].filter(Boolean).join(" · "), "person-affiliation");
+      if (source !== "University website") {
+        role.append(" · ", externalLink(source || "ORCID role evidence", url));
+      }
+      details.append(role);
+    }
+    if (author.school_search?.length) {
+      details.append(make("div", "Found by school search · " + author.school_search.join(", "), "person-affiliation"));
+    }
+    for (const {school, sources} of author.shared_schools || []) {
+      const match = make("div", undefined, "person-affiliation");
+      match.append("Shared school · " + school);
+      for (const source of sources) {
+        if (source.title !== "University website") match.append(" · ", externalLink(source.title, source.url));
+      }
+      details.append(match);
+    }
+    if (author.school_research) {
+      const signal = author.school_research;
+      const share = Math.round(100 * signal.top_cited / signal.works);
+      const research = make("div", undefined, "person-affiliation");
+      research.append("School research · ", externalLink(signal.school + " in " + signal.subfield, signal.url),
+        ` · ${share}% in the top citation decile since ${signal.start}`);
+      details.append(research);
+    }
+    const evidence = make("dl", undefined, "discovery-evidence");
+    evidence.append(evidenceSection("Evidence for this match", make("p", author.fit.text), author.fit.paper));
+    if (showWeb && author.web_sources?.length) {
+      const supplementary = author.website_only ? author.web_sources.slice(1) : author.web_sources;
+      evidence.append(evidenceSection("What official sites add", officialEvidence(supplementary)));
+    }
+    if (!profile) {
+      const openerSource = author.opener.paper?.url === author.fit.paper?.url ? undefined : author.opener.paper;
+      evidence.append(evidenceSection("What to ask", make("p", author.opener.text), openerSource));
+    }
+    details.append(evidence);
+    if (profile) details.append(profile.panel);
+    else if (!author.website_only) details.append(researcherQuestions(author, data.topic, author.papers?.map(paper => paper.work_id)));
+    item.append(number, details);
+    return item;
+  });
+  find("live-rankings").replaceChildren(...rows);
+  const remaining = people.length - start - rows.length;
+  find("recommendation-actions").hidden = !rows.length;
+  find("replace-people").disabled = remaining < BATCH_SIZE;
+  find("batch-status").textContent = rows.length && remaining < BATCH_SIZE
+    ? "There aren’t five more matches for another batch."
+    : "";
+  const webMatches = data.web?.people.length || 0;
+  find("source-comparison").hidden = webMatches === 0;
+  find("use-websites").setAttribute("aria-pressed", String(showWeb));
+  find("publications-only").setAttribute("aria-pressed", String(!showWeb));
+  const baselineSource = find("baseline-source");
+  const applied = [data.scope, data.place, data.role, data.work_type && workTypeLabel(data.work_type),
+    period && (period.start <= period.end ? "Publications " + period.start + " through " + period.end
+      : "Publications from " + period.start)].filter(Boolean);
+  baselineSource.hidden = applied.length === 0;
+  baselineSource.textContent = applied.join(" · ");
+  find("live-ranking-note").textContent = data.topic;
+  const retrieval = data.retrieval;
+  const source = retrieval?.indexed_at
+    ? "Local OpenAlex index · refreshed " + retrieval.indexed_at.slice(0, 10)
+    : "Live OpenAlex";
+  const backend = retrieval?.backend === "hnsw" ? "Faiss HNSW" : "exact CPU KNN";
+  find("discovery-queries").textContent = source + " · " + data.papers_checked
+    + " works checked · BM25 + MiniLM (" + backend + ") · Topic, institution, and paper re-ranking · "
+    + data.queries.join(" · ");
+  find("live-results").hidden = false;
+  const webCoverage = find("website-coverage");
+  const checks = data.role_checks;
+  const coverage = [];
+  if (data.web?.pages_checked) coverage.push(data.web.pages_checked + " official pages checked");
+  if (checks) {
+    if (checks.authors !== undefined) {
+      coverage.push(checks.authors + " authors identified · " + checks.linked_orcid + " with linked ORCID");
+    }
+    coverage.push(checks.checked + " ORCID profiles checked for role evidence");
+    if (checks.unavailable) coverage.push(checks.unavailable + " profiles could not be fully checked");
+    if (checks.directory_pages_checked || checks.directory_pages_unavailable) {
+      coverage.push(checks.directory_pages_checked + " registered directories checked");
+      if (checks.directory_pages_unavailable) {
+        coverage.push(checks.directory_pages_unavailable + " directories unavailable");
+      }
+    }
+    if (checks.auto_pages_checked) {
+      coverage.push(checks.auto_pages_checked + " public pages across " + checks.auto_schools_checked
+        + " university sites searched automatically");
+    }
+    if (checks.auto_sites_unavailable) coverage.push("University site discovery temporarily unavailable");
+    if (checks.verified !== undefined) coverage.push(checks.verified + " distinct doctoral matches verified");
+  }
+  const schoolRecall = data.school_recall;
+  if (schoolRecall?.schools.length) {
+    coverage.push(schoolRecall.schools.join(", ") + " · " + schoolRecall.papers_checked + " works checked · "
+      + schoolRecall.added + " additional PhD matches");
+    if (schoolRecall.unavailable_queries) coverage.push("Some school queries were unavailable");
+    if (schoolRecall.official_sites_unavailable) coverage.push("School website discovery temporarily unavailable");
+  }
+  if (data.wider_recall) {
+    const wider = data.wider_recall;
+    coverage.push(wider.papers_checked + " works checked in broader search · "
+      + wider.added + " additional PhD matches");
+    if (wider.unavailable_queries) coverage.push("Some broader queries were unavailable");
+  }
+  webCoverage.textContent = coverage.join(" · ");
+  webCoverage.hidden = !coverage.length;
+  find("search-status").textContent = rows.length
+    ? rows.length + (rows.length === 1 ? " recommendation" : " recommendations")
+    : data.role && data.papers_checked ? "No candidates with matching public role evidence. Try Any role for more results."
+      : "No matching works found. Try broadening the terms or filters.";
+}
+
+function workTypeLabel(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1).replaceAll("-", " ");
+}
+
+const domain = find("discipline-domain");
+const field = find("discipline-field");
+const subfield = find("discipline-subfield");
+const topicInput = find("discipline-topic");
+const topicOptions = find("topic-options");
+const region = find("research-region");
+const academicRole = find("research-role");
+let taxonomy;
+let topicsByLabel = new Map();
+let countryNames = new Map();
+
+function fillSelect(select, options) {
+  const previous = select.value;
+  select.replaceChildren(select.options[0], ...options.map(row => new Option(row.name, row.id)));
+  select.value = options.some(row => row.id === previous) ? previous : "";
+}
+
+function refreshTaxonomy() {
+  fillSelect(field, taxonomy.fields.filter(row => !domain.value || row.domain === domain.value));
+  const inField = row => (!domain.value || row.domain === domain.value) && (!field.value || row.field === field.value);
+  fillSelect(subfield, taxonomy.subfields.filter(inField));
+  const topics = taxonomy.topics.filter(row => inField(row) && (!subfield.value || row.subfield === subfield.value));
+  const counts = new Map();
+  for (const topic of topics) counts.set(topic.name, (counts.get(topic.name) || 0) + 1);
+  topicsByLabel = new Map(topics.map(row => [counts.get(row.name) > 1 ? row.name + " (" + row.id + ")" : row.name, row.id]));
+  topicOptions.replaceChildren(...[...topicsByLabel.keys()].map(label => new Option(label, label)));
+  if (!topicsByLabel.has(topicInput.value)) topicInput.value = "";
+  topicInput.setCustomValidity("");
+}
+
+function offerBroaderTopicSearch(topicId, scopeName) {
+  const topic = taxonomy.topics.find(row => row.id === topicId);
+  const parent = taxonomy.subfields.find(row => row.id === topic?.subfield);
+  if (!parent) return;
+  const retry = make("button", "Search within " + parent.name, "search-retry");
+  retry.type = "button";
+  retry.addEventListener("click", () => {
+    if (topicsByLabel.get(topicInput.value.trim()) !== topicId) return;
+    domain.value = topic.domain;
+    field.value = topic.field;
+    subfield.value = parent.id;
+    topicInput.value = "";
+    refreshTaxonomy();
+    researchForm.requestSubmit();
+  });
+  find("search-status").textContent = "No works matched the OpenAlex topic “" + scopeName
+    + "”. You can search the parent subfield with the same goal and other filters.";
+  find("search-status").append(" ", retry);
+}
+
+for (const select of [domain, field, subfield]) {
+  select.addEventListener("change", () => { if (taxonomy) refreshTaxonomy(); });
+}
+topicInput.addEventListener("input", () => topicInput.setCustomValidity(""));
+
+async function loadTaxonomy() {
+  try {
+    const response = await fetch("taxonomy.json");
+    if (!response.ok) throw new Error("Taxonomy unavailable");
+    taxonomy = await response.json();
+    fillSelect(domain, taxonomy.domains);
+    fillSelect(find("work-type"), taxonomy.work_types.map(id => ({id, name: workTypeLabel(id)})));
+    refreshTaxonomy();
+    fillSelect(region, taxonomy.regions.map(row => ({...row, id: "region:" + row.id})));
+    countryNames = new Map(taxonomy.countries.map(row => [row.id, row.name]));
+    find("taxonomy-status").textContent = taxonomy.domains.length + " domains · " + taxonomy.fields.length
+      + " fields · " + taxonomy.subfields.length + " subfields · " + taxonomy.topics.length.toLocaleString("en") + " topics";
+  } catch {
+    find("taxonomy-status").textContent = "Taxonomy unavailable. Search across all disciplines instead.";
+  }
+}
+loadTaxonomy();
+
+const researchForm = find("research-form");
+const educationStatus = find("education-status");
+for (const level of Object.keys(EDUCATION_LABELS)) {
+  find(level + "-school").addEventListener("input", () => { educationStatus.textContent = ""; });
+}
+let activeSearch;
+let lastDiscovery;
+function changeResultSources(showWeb) {
+  if (!lastDiscovery || lastDiscovery.showWeb === showWeb) return;
+  lastDiscovery.batch = 0;
+  renderLiveResults(lastDiscovery, showWeb);
+}
+find("use-websites").addEventListener("click", () => changeResultSources(true));
+find("publications-only").addEventListener("click", () => changeResultSources(false));
+
+function replaceRecommendations() {
+  if (!lastDiscovery || find("replace-people").disabled) return;
+  lastDiscovery.batch += 1;
+  renderLiveResults(lastDiscovery, lastDiscovery.showWeb);
+  const heading = find("live-ranking-title");
+  heading.focus({preventScroll: true});
+  heading.scrollIntoView({block: "start"});
+}
+find("replace-people").addEventListener("click", replaceRecommendations);
+
+function showEducationMatches(education) {
+  if (!education) return;
+  const matching = education.matched.map(({level, school}) => EDUCATION_LABELS[level] + " · " + school).join(" / ");
+  const unclear = education.unresolved.map(({name}) => "“" + name + "”").join(", ");
+  const advice = unclear ? "Could not identify " + unclear + ". Try the full university name and city." : "";
+  educationStatus.textContent = [matching, advice].filter(Boolean).join(". ");
+}
+
+researchForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const topicId = topicsByLabel.get(topicInput.value.trim());
+  if (topicInput.value.trim() && !topicId) {
+    topicInput.setCustomValidity("Choose an OpenAlex topic from the suggestions or clear the topic field.");
+    topicInput.reportValidity();
+    return;
+  }
+  activeSearch?.abort();
+  const request = new AbortController();
+  activeSearch = request;
+
+  const status = find("search-status");
+  const goal = find("research-goal").value.trim();
+  const scope = topicId ? "topic:" + topicId : subfield.value ? "subfield:" + subfield.value
+    : field.value ? "field:" + field.value : domain.value ? "domain:" + domain.value : "";
+  const work_type = find("work-type").value;
+  const period = find("publication-period").value;
+  const place = region.value;
+  const role = academicRole.value;
+  const education = Object.fromEntries(Object.keys(EDUCATION_LABELS).map(level => [
+    level, find(level + "-school").value.trim()
+  ]));
+  educationStatus.textContent = "";
+  status.classList.remove("notice");
+  status.textContent = "Searching OpenAlex and ranking researchers…";
+  find("live-results").hidden = true;
+  try {
+    const response = await fetch("/api/research/discover", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({goal, scope, work_type, period, place, role, education,
+        limit: RECOMMENDATION_LIMIT}),
+      signal: request.signal
+    });
+    if (!response.headers.get("Content-Type")?.includes("application/json")) {
+      throw new Error("Live search is unavailable. Start the demo with python3 serve.py and reload.");
+    }
+    const data = await response.json();
+    if (request.signal.aborted) return;
+    if (!response.ok) throw new Error(data.error || "Search failed. Try again shortly.");
+    lastDiscovery = {data, goal, signal: request.signal, profiles: new Map(), batch: 0};
+    showEducationMatches(data.education);
+    renderLiveResults(lastDiscovery, Boolean(data.web?.people.length));
+    if (topicId && !data.papers_checked && topicsByLabel.get(topicInput.value.trim()) === topicId) {
+      offerBroaderTopicSearch(topicId, data.scope);
+    }
+  } catch (error) {
+    if (request.signal.aborted) return;
+    status.classList.add("notice");
+    status.textContent = error instanceof TypeError ? "Could not reach the search server. Try again shortly." : error.message;
+  }
+});
+for (const example of document.querySelectorAll(".research-examples button")) {
+  example.addEventListener("click", () => {
+    find("research-goal").value = example.dataset.goal;
+    for (const control of [domain, field, subfield, topicInput, find("work-type"), region, academicRole]) control.value = "";
+    find("publication-period").value = "all";
+    if (taxonomy) refreshTaxonomy();
+    researchForm.requestSubmit();
+  });
+}
+
+function profileSection(title, content) {
+  const section = make("section", undefined, "profile-section");
+  section.append(make("h4", title), ...content);
+  return section;
+}
+
+function profileEvidence(items, missing) {
+  if (!items.length) return [make("p", missing, "profile-missing")];
+  const list = make("ul", undefined, "profile-evidence");
+  const bySource = new Map();
+  for (const item of items) {
+    const group = bySource.get(item.source.url) || {source: item.source, statements: []};
+    group.statements.push(item.text);
+    bySource.set(item.source.url, group);
+  }
+  for (const {source, statements} of bySource.values()) {
+    const row = make("li");
+    row.append(...statements.map(statement => make("p", statement)),
+      externalLink(source.title, source.url, "discovery-source"));
+    list.append(row);
+  }
+  return [list];
+}
+
+function profileClaim(claim, missing) {
+  if (!claim) return [make("p", missing, "profile-missing")];
+  const content = [make("p", claim.text), externalLink(claim.paper.title, claim.paper.url, "discovery-source")];
+  if (claim.quote) {
+    const evidence = make("details", undefined, "qa-evidence");
+    evidence.append(make("summary", "View supporting excerpt"), make("blockquote", claim.quote));
+    content.push(evidence);
+  }
+  return content;
+}
+
+function renderAuthorProfile(profile) {
+  const article = make("article", undefined, "author-profile");
+  const links = make("div", undefined, "person-line");
+  links.append(externalLink("OpenAlex", profile.url, "discovery-source"));
+  if (profile.homepage) links.append(externalLink("Author homepage", profile.homepage, "discovery-source"));
+  if (profile.orcid_url) links.append(externalLink("ORCID", profile.orcid_url, "discovery-source"));
+  article.append(links);
+
+  const works = make("ul", undefined, "profile-evidence");
+  for (const paper of profile.papers) {
+    const row = make("li");
+    row.append(externalLink(paper.title, paper.url, "profile-paper"));
+    const metadata = [paper.date || paper.year, paper.type && workTypeLabel(paper.type), paper.venue].filter(Boolean);
+    if (metadata.length) row.append(make("p", metadata.join(" · "), "work-meta"));
+    works.append(row);
+  }
+  const overlap = "No overlap with your search description could be established from the available papers.";
+  const relationship = entry => ({text: entry.name + " · " + entry.relationship, source: entry.source});
+  const background = profileEvidence(profile.background, "No public background evidence found.");
+  if (profile.background_from_publications) {
+    background.unshift(make("p", "Background based on publication records.", "profile-missing"));
+  }
+  const grid = make("div", undefined, "profile-grid");
+  grid.append(
+    profileSection("Background", background),
+    profileSection(profile.recent ? "Recent representative work" : "Selected work",
+      works.childElementCount ? [works] : [make("p", "No publications found for this author.", "profile-missing")]),
+    profileSection("Research overlap", profileClaim(profile.fit, overlap)),
+    profileSection("What to ask", profileClaim(profile.opener, "No evidence-backed question is available.")),
+    profileSection("Advisors", profileEvidence(profile.advisors.map(relationship),
+      "No public source confirmed an advisor.")),
+    profileSection("Collaborators", [
+      ...profileEvidence(profile.collaborators.map(relationship), "No public source confirmed a research collaborator."),
+      ...profileEvidence(profile.coauthors.map(relationship), "No coauthors found on the selected work.")
+    ])
+  );
+  article.append(grid);
+  return article;
+}
+
+async function fetchResearcherProfile(author, search) {
+  const response = await fetch("/api/research/profile", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({name: author.name, author: author.id, project: search.goal,
+      work_id: author.papers?.[0]?.work_id || ""}),
+    signal: search.signal
+  });
+  if (!response.headers.get("Content-Type")?.includes("application/json")) {
+    throw new Error("The researcher profile is unavailable.");
+  }
+  const result = await response.json();
+  if (!response.ok || result.profile?.id !== author.id) {
+    throw new Error(result.error || "The researcher profile could not be loaded.");
+  }
+  return result.profile;
+}
+
+function expandableProfile(author, search) {
+  const button = make("button", author.name, "person-name profile-toggle");
+  button.type = "button";
+  const label = make("span", "View profile", "profile-toggle-label");
+  button.append(label);
+  button.setAttribute("aria-expanded", "false");
+  const panel = make("div", undefined, "profile-panel");
+  panel.id = "profile-" + author.id;
+  panel.hidden = true;
+  button.setAttribute("aria-controls", panel.id);
+
+  const status = make("p", undefined, "profile-status");
+  status.setAttribute("role", "status");
+  const output = make("div");
+  const questions = researcherQuestions(author, search.data.topic, author.papers?.map(paper => paper.work_id));
+  panel.append(status, output, questions);
+  let loaded = false;
+  let loading = false;
+
+  async function loadProfile() {
+    if (loaded || loading) return;
+    loading = true;
+    status.classList.remove("notice");
+    status.textContent = "Loading background, papers, and research connections…";
+    const pending = search.profiles.get(author.id) || fetchResearcherProfile(author, search);
+    search.profiles.set(author.id, pending);
+    try {
+      const profile = await pending;
+      if (search.signal.aborted || !panel.isConnected) return;
+      output.replaceChildren(renderAuthorProfile(profile));
+      loaded = true;
+      status.textContent = "";
+    } catch (error) {
+      if (search.profiles.get(author.id) === pending) search.profiles.delete(author.id);
+      if (search.signal.aborted || !panel.isConnected) return;
+      status.classList.add("notice");
+      status.textContent = error instanceof TypeError ? "Could not reach the search server." : error.message;
+      const retry = make("button", "Retry", "search-retry");
+      retry.type = "button";
+      retry.addEventListener("click", loadProfile);
+      status.append(" ", retry);
+    } finally {
+      loading = false;
+    }
+  }
+
+  button.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute("aria-expanded", String(!panel.hidden));
+    label.textContent = panel.hidden ? "View profile" : "Hide profile";
+    if (!panel.hidden) loadProfile();
+  });
+  return {button, panel};
+}

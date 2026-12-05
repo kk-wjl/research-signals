@@ -1,0 +1,340 @@
+{
+  "protocol": "Assistant annotation after examining pooled outputs. Grades apply to the first paper displayed on each author card, not the author or willingness to collaborate. Grade 2: direct primary evidence; grade 1: adjacent work or relevant review; grade 0: no useful evidence. nDCG uses the best observed grade for each unique author across both rankings as the pooled ideal.",
+  "queries": {
+    "dexterous-touch": {
+      "bm25": {
+        "strict_precision_at_5": 0.4,
+        "pooled_ndcg_at_5": 0.5959,
+        "judgments": [
+          {
+            "author": "Tae‐Seong Kim",
+            "paper": "W4313415271",
+            "grade": 1,
+            "reason": "Primary work on an anthropomorphic hand, without tactile feedback established in the evidence."
+          },
+          {
+            "author": "Ismael Espinoza Jaramillo",
+            "paper": "W4313415271",
+            "grade": 1,
+            "reason": "Primary work on an anthropomorphic hand, without tactile feedback established in the evidence."
+          },
+          {
+            "author": "Jia Pan",
+            "paper": "W4362654503",
+            "grade": 2,
+            "reason": "Tactile features drive the policy for real in-hand manipulation with an anthropomorphic hand."
+          },
+          {
+            "author": "Wang Wei Lee",
+            "paper": "W4362654503",
+            "grade": 2,
+            "reason": "Tactile features drive the policy for real in-hand manipulation with an anthropomorphic hand."
+          },
+          {
+            "author": "Josie Hughes",
+            "paper": "W4414185338",
+            "grade": 1,
+            "reason": "Dexterous hand and teleoperation. The abstract emphasizes physical embodiment, not tactile feedback."
+          }
+        ]
+      },
+      "embedding": {
+        "strict_precision_at_5": 0.4,
+        "pooled_ndcg_at_5": 0.716,
+        "judgments": [
+          {
+            "author": "Shaowei Cui",
+            "paper": "W4403095613",
+            "grade": 2,
+            "reason": "The novel tactile robot hand uses fingertip sensing for closed-loop dexterous manipulation."
+          },
+          {
+            "author": "Rui Wang",
+            "paper": "W4403095613",
+            "grade": 2,
+            "reason": "The novel tactile robot hand uses fingertip sensing for closed-loop dexterous manipulation."
+          },
+          {
+            "author": "Nathan F. Lepora",
+            "paper": "W2892010946",
+            "grade": 1,
+            "reason": "Relevant review on friction and slip sensing, rather than a primary in-hand manipulation result."
+          },
+          {
+            "author": "Mayuka Kojima",
+            "paper": "W3158309013",
+            "grade": 0,
+            "reason": "Conference session report. Authorship does not establish the requested research contribution."
+          },
+          {
+            "author": "Zhengbo Zou",
+            "paper": "W4387734269",
+            "grade": 1,
+            "reason": "Title supports dexterous tool manipulation. The corpus evidence does not establish tactile feedback."
+          }
+        ]
+      },
+      "hybrid": {
+        "strict_precision_at_5": 0.2,
+        "pooled_ndcg_at_5": 0.4611,
+        "judgments": [
+          {
+            "author": "Yang Yang",
+            "paper": "W4416513620",
+            "grade": 1,
+            "reason": "Original research on a tactile dexterous hand, but the experiments focus on grasping, slip monitoring, and palpation rather than in-hand reorientation."
+          },
+          {
+            "author": "Ruichen Zhen",
+            "paper": "W4416513620",
+            "grade": 1,
+            "reason": "Original research on a tactile dexterous hand, but the experiments focus on grasping, slip monitoring, and palpation rather than in-hand reorientation."
+          },
+          {
+            "author": "Xiaojie Niu",
+            "paper": "W7147125882",
+            "grade": 1,
+            "reason": "Original tactile feedback glove for teleoperating dexterous tasks. The abstract does not establish in-hand object manipulation."
+          },
+          {
+            "author": "Qingwei Ben",
+            "paper": "W7147125882",
+            "grade": 1,
+            "reason": "Original tactile feedback glove for teleoperating dexterous tasks. The abstract does not establish in-hand object manipulation."
+          },
+          {
+            "author": "Wang Wei Lee",
+            "paper": "W4362654503",
+            "grade": 2,
+            "reason": "Tactile features drive the policy for real in-hand manipulation with an anthropomorphic hand."
+          }
+        ]
+      }
+    },
+    "slip-detection": {
+      "bm25": {
+        "strict_precision_at_5": 1.0,
+        "pooled_ndcg_at_5": 1.0,
+        "judgments": [
+          {
+            "author": "Stephen James Redmond",
+            "paper": "W4367044385",
+            "grade": 2,
+            "reason": "Detects incipient slip before gross slip using a tactile array."
+          },
+          {
+            "author": "David Córdova Bulens",
+            "paper": "W4367044385",
+            "grade": 2,
+            "reason": "Detects incipient slip before gross slip using a tactile array."
+          },
+          {
+            "author": "Shengjie Yao",
+            "paper": "W4401163822",
+            "grade": 2,
+            "reason": "A new tactile array for detecting incipient slip in robotic manipulation."
+          },
+          {
+            "author": "Jianping Yu",
+            "paper": "W4401163822",
+            "grade": 2,
+            "reason": "A new tactile array for detecting incipient slip in robotic manipulation."
+          },
+          {
+            "author": "Qiang Wang",
+            "paper": "W4390224394",
+            "grade": 2,
+            "reason": "Learning-based incipient-slip detection using an optical tactile sensor."
+          }
+        ]
+      },
+      "embedding": {
+        "strict_precision_at_5": 0.0,
+        "pooled_ndcg_at_5": 0.3333,
+        "judgments": [
+          {
+            "author": "Nathan F. Lepora",
+            "paper": "W2837391606",
+            "grade": 1,
+            "reason": "Primary tactile slip study, but the evidence describes static versus slipping objects, rather than onset before gross slip."
+          },
+          {
+            "author": "Stephen James Redmond",
+            "paper": "W2892010946",
+            "grade": 1,
+            "reason": "On-topic friction and incipient slip review, without primary method evidence on this card."
+          },
+          {
+            "author": "Loredana Zollo",
+            "paper": "W3016926102",
+            "grade": 1,
+            "reason": "On-topic survey, without primary incipient-slip method evidence on this card."
+          },
+          {
+            "author": "Rocco Antonio Romeo",
+            "paper": "W3016926102",
+            "grade": 1,
+            "reason": "On-topic survey, without primary incipient-slip method evidence on this card."
+          },
+          {
+            "author": "Jasper Wollaston James",
+            "paper": "W2837391606",
+            "grade": 1,
+            "reason": "Primary tactile slip study, but the evidence describes static versus slipping objects, rather than onset before gross slip."
+          }
+        ]
+      },
+      "hybrid": {
+        "strict_precision_at_5": 0.6,
+        "pooled_ndcg_at_5": 0.7896,
+        "judgments": [
+          {
+            "author": "Stephen James Redmond",
+            "paper": "W4367044385",
+            "grade": 2,
+            "reason": "Detects incipient slip before gross slip using a tactile array."
+          },
+          {
+            "author": "David Córdova Bulens",
+            "paper": "W4367044385",
+            "grade": 2,
+            "reason": "Detects incipient slip before gross slip using a tactile array."
+          },
+          {
+            "author": "Nathan F. Lepora",
+            "paper": "W2837391606",
+            "grade": 1,
+            "reason": "Primary tactile slip study, but the evidence describes static versus slipping objects, rather than onset before gross slip."
+          },
+          {
+            "author": "Jasper Wollaston James",
+            "paper": "W2837391606",
+            "grade": 1,
+            "reason": "Primary tactile slip study, but the evidence describes static versus slipping objects, rather than onset before gross slip."
+          },
+          {
+            "author": "Qiang Wang",
+            "paper": "W4390224394",
+            "grade": 2,
+            "reason": "Learning-based incipient-slip detection using an optical tactile sensor."
+          }
+        ]
+      }
+    },
+    "visuotactile-learning": {
+      "bm25": {
+        "strict_precision_at_5": 0.0,
+        "pooled_ndcg_at_5": 0.3333,
+        "judgments": [
+          {
+            "author": "Qi Ye",
+            "paper": "W7123344154",
+            "grade": 1,
+            "reason": "Dexterous reinforcement learning with geometry and cameras, without touch established."
+          },
+          {
+            "author": "Lin Shao",
+            "paper": "W7123344154",
+            "grade": 1,
+            "reason": "Dexterous reinforcement learning with geometry and cameras, without touch established."
+          },
+          {
+            "author": "Jitendra Malik",
+            "paper": "W7134035571",
+            "grade": 1,
+            "reason": "Tactile policy learning, but camera observations are not established in the corpus evidence."
+          },
+          {
+            "author": "Michael Kaess",
+            "paper": "W7134035571",
+            "grade": 1,
+            "reason": "Tactile policy learning, but camera observations are not established in the corpus evidence."
+          },
+          {
+            "author": "Jeannette Bohg",
+            "paper": "W4410204269",
+            "grade": 1,
+            "reason": "Force-informed demonstration learning. The evidence does not establish camera-and-touch fusion."
+          }
+        ]
+      },
+      "embedding": {
+        "strict_precision_at_5": 0.4,
+        "pooled_ndcg_at_5": 0.6568,
+        "judgments": [
+          {
+            "author": "Pieter Abbeel",
+            "paper": "W4416530637",
+            "grade": 2,
+            "reason": "A joint visual and tactile sensing interface for learning contact-rich manipulation tasks."
+          },
+          {
+            "author": "Qi Ye",
+            "paper": "W7123344154",
+            "grade": 1,
+            "reason": "Dexterous reinforcement learning with geometry and cameras, without touch established."
+          },
+          {
+            "author": "Yuzhe Qin",
+            "paper": "W4225003209",
+            "grade": 1,
+            "reason": "Dexterous imitation learning and a camera, but no tactile modality in the evidence."
+          },
+          {
+            "author": "Roberto Calandra",
+            "paper": "W7140311487",
+            "grade": 2,
+            "reason": "Explicit multimodal visuotactile imitation learning for contact-rich manipulation."
+          },
+          {
+            "author": "Mark R. Cutkosky",
+            "paper": "W4410204269",
+            "grade": 1,
+            "reason": "Force-informed demonstration learning. The evidence does not establish camera-and-touch fusion."
+          }
+        ]
+      },
+      "hybrid": {
+        "strict_precision_at_5": 1.0,
+        "pooled_ndcg_at_5": 1.0,
+        "judgments": [
+          {
+            "author": "Cewu Lu",
+            "paper": "W4415239377",
+            "grade": 2,
+            "reason": "Fuses tactile features and visual observations to train a policy evaluated on dexterous in-hand manipulation."
+          },
+          {
+            "author": "Yijin Chen",
+            "paper": "W4415239377",
+            "grade": 2,
+            "reason": "Fuses tactile features and visual observations to train a policy evaluated on dexterous in-hand manipulation."
+          },
+          {
+            "author": "Rui Lv",
+            "paper": "W7171452768",
+            "grade": 2,
+            "reason": "Uses paired visual and tactile trajectories to build a world model and improve contact-rich manipulation policies."
+          },
+          {
+            "author": "suting ni",
+            "paper": "W7171452768",
+            "grade": 2,
+            "reason": "Uses paired visual and tactile trajectories to build a world model and improve contact-rich manipulation policies."
+          },
+          {
+            "author": "Yashraj Narang",
+            "paper": "W4409395271",
+            "grade": 2,
+            "reason": "Table IV and Figure 9 compare policies trained with tactile images, wrist camera images, and both modalities on contact-rich placement and insertion."
+          }
+        ]
+      }
+    }
+  },
+  "macro_precision_at_5": {
+    "bm25": 0.4666666666666667,
+    "embedding": 0.26666666666666666,
+    "hybrid": 0.6
+  }
+}

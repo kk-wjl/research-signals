@@ -1,0 +1,485 @@
+{
+  "fetched_at_utc": "2026-11-28T19:23:35.548151+00:00",
+  "start": "2026-05-28",
+  "end": "2026-11-28",
+  "queries": {
+    "early-slip": {
+      "goal": "I want to talk to a researcher who detects early slipping from tactile signals during a robotic grasp, before the object falls.",
+      "criterion": "Original robotics research using tactile signals to detect slip during grasp or contact. Slip prediction or detection counts; a general grip classifier or a passive sensor material does not.",
+      "papers_checked": 45,
+      "searches": [
+        "(\"slip detection\" OR \"incipient slip\" OR \"slip prediction\" OR \"slip sensing\") AND (tactile OR visuotactile OR \"touch sensing\") AND (robot OR robotic OR robotics OR gripper)"
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "name": "Yeonguk Yu",
+            "author": "https://openalex.org/A5073816488",
+            "work": "W7223097930"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          },
+          {
+            "name": "Mika Pihlajamäki",
+            "author": "https://openalex.org/A5015417004",
+            "work": "W7221930810"
+          },
+          {
+            "name": "Thomas Fazokas",
+            "author": "https://openalex.org/A5055154197",
+            "work": "W7214754382"
+          },
+          {
+            "name": "Yanjin Tang",
+            "author": "https://openalex.org/A5064943108",
+            "work": "W7225141652"
+          }
+        ],
+        "vector": [
+          {
+            "name": "jiangyu Hu",
+            "author": "https://openalex.org/A5135315253",
+            "work": "W7221797764"
+          },
+          {
+            "name": "Aghil Yousefi‐Koma",
+            "author": "https://openalex.org/A5019618228",
+            "work": "W7203461770"
+          },
+          {
+            "name": "Yingzhong Tian",
+            "author": "https://openalex.org/A5030713680",
+            "work": "W7206215679"
+          },
+          {
+            "name": "Subin Im",
+            "author": "https://openalex.org/A5123642499",
+            "work": "W7225244676"
+          },
+          {
+            "name": "Togzhan Syrymova",
+            "author": "https://openalex.org/A5018925947",
+            "work": "W7172483567"
+          }
+        ],
+        "hybrid": [
+          {
+            "name": "Togzhan Syrymova",
+            "author": "https://openalex.org/A5018925947",
+            "work": "W7172483567"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          },
+          {
+            "name": "Juwesh Binong",
+            "author": "https://openalex.org/A5005357864",
+            "work": "W7167723330"
+          },
+          {
+            "name": "Matteo Grimaldi",
+            "author": "https://openalex.org/A5009969525",
+            "work": "W7213335426"
+          },
+          {
+            "name": "Hexin Li",
+            "author": "https://openalex.org/A5008873722",
+            "work": "W7167639772"
+          }
+        ]
+      },
+      "evidence": {
+        "W7166240367": {
+          "title": "VibeAct: Vibration to Actions for Contact-Rich Reactive Robot Dexterity",
+          "date": "2026-06-25",
+          "url": "https://doi.org/10.48550/arxiv.2606.27344",
+          "abstract": "Dexterous manipulation depends on contact events that are fast, local, and often visually occluded. Piezoelectric microphones provide compact, high-bandwidth sensing of these interactions, but the resulting vibro-acoustic signals are difficult to simulate faithfully for end-to-end sim-to-real policy learning on dexterous robot hands. We propose VibeAct, a framework that bridges real vibrotactile sensing and simulation-based reinforcement learning through a shared compact tactile representation. Guided by the microphones' sensitivity to contact transients and sliding-induced vibrations, we define this representation as binary contact onset, binary slip presence, and scalar slip magnitude for each fingertip. In the real world, we embed piezoelectric microphones in a dexterous robot hand and collect vibro-acoustic signals synchronized with robot and object states during teleoperation. We replay the recorded states in a calibrated digital clone to generate per-finger contact and slip labels for training a tactile estimator to infer the tactile representation from real microphone signals. In simulation, manipulation policies are trained using the same representation computed directly from simulated contact dynamics. This decoupling lets policies exploit rapid tactile feedback without simulating raw audio. Across eight contact-rich manipulation tasks, VibeAct improves average success from 21.6% to 50.5% over a baseline using proprioception and point clouds in simulation. The transferred policies also outperform the baseline on all three tasks evaluated on a physical dexterous hand-arm platform. Project videos and additional details are at https://vibeact.github.io/."
+        },
+        "W7167639772": {
+          "title": "Bioinspired Rheological Sensing for Robotic Liquid Identification in Sealed Containers via Ultrafast Incipient Slip Detection",
+          "date": "2026-07-06",
+          "url": "https://doi.org/10.1002/adma.73955",
+          "abstract": "The rapid, non-invasive identification of sealed liquids is crucial for ensuring counter-terrorism security and improving operational efficiency in various scenarios such as airports and large-scale events. Existing technologies are limited by invasive procedures or reliance on vision. In this research, we developed a bioinspired iontronic tactile sensor with an interlocked \"protrusion-groove\" structure. Its unique biomimetic structure allows for the detection of static pressure and incipient slip within a single device, with a peak sensitivity of up to 1873.83 kPa- 1 in the low-pressure regime and a slip response time as fast as 46 ms. A robotic fingertip integrated with this sensor can effectively capture the transient signals generated by shaking liquids. Furthermore, by extracting physical features from the signals and applying a Random Forest classifier, we developed a non-visual liquid identification system that achieves an accuracy of 99.04% ± 0.47% for different liquids. This work provides a practical solution for non-visual liquid identification and demonstrates a robust approach for enabling robots to achieve multimodal tactile perception."
+        },
+        "W7167723330": {
+          "title": "Design and Testing of Different Sensor Electrode Grids for Tactile Sensing",
+          "date": "2026-07-08",
+          "url": "https://doi.org/10.1109/lsens.2026.3707945",
+          "abstract": "One of the most basic and easy ways to convert forces from the physical world into electrical signals is through resistive sensing. Resistive sensors are therefore the preferred option for tactile sensing in robotic grippers. In this letter, sensor electrode grids are designed for the detection of slip in the gripper while holding an object. The materials used for grid construction are silver wires, copper conductive tape, and silver-conductive fabric. They are separately arranged to form an inner and an outer electrode, creating a complete grid structure. The pressure sensor creates a conducting channel that runs through both electrodes, thus connecting the inner and outer electrode grids. The designed electrode grids are segmented into four portions, and calibrated weights are applied in steps in these portions. When an object slips from a gripper, it tends to settle into a new position of the electrode grid, which causes a sudden change in the resistance value of pressure conductive rubber. The electrode grid performance is evaluated based on changes in sensor resistance value under different loading conditions, as well as by using Comsol multiphysics. Unlike prior tactile sensors that primarily focus on uniform electrode patterns, this work introduces and experimentally validates the grid sparsity index as a design parameter to systematically compare electrode materials and geometries for slip detection."
+        },
+        "W7172483567": {
+          "title": "VarTip: Skin-Inspired Multimodal Variable Friction Sensor for Robotics",
+          "date": "2026-08-05",
+          "url": "https://doi.org/10.1109/jsen.2026.3718717",
+          "abstract": "This article focuses on multimodal tactile sensors designed as a combination of high-bandwidth, low-force sensing range MEMS accelerometers and low-bandwidth, high-force sensing range force sensors. These sensors are typically molded within one isotropic body of anthropomorphic shape, with uniform surface properties to provide a robust grip and prevent slippage. During pregrasp exploratory touch—e.g., texture/material classification, friction estimation, or incipient slip detection—it is desirable to obtain light contact with low friction to observe friction-induced vibrations. We tackle this problem by designing a variable friction tactile sensor incorporating two surface types for subtle contact and robust grasp. A magnet and Hall-effect sensor are fixed within tough silicone rubber to quantify the magnitude of compression under mechanical load. To capture vibrations during slip, a soft silicone rubber is used, with a MEMS accelerometer inserted in it. To evaluate our approach, we test it using robot manipulator and objects of different textures. The results showed that the best texture classification model achieves an average accuracy of 93.33%. Furthermore, we illustrate the practical application of our sensor in robot manipulation tasks."
+        },
+        "W7203461770": {
+          "title": "A flexible piezoresistive tactile measurement system with hierarchical event-driven signal processing for real-time incipient slip detection and localization",
+          "date": "2026-11-04",
+          "url": "https://doi.org/10.1016/j.measurement.2026.123781",
+          "abstract": ""
+        },
+        "W7206215679": {
+          "title": "A Multimodal Tactile Sensor for Material Recognition, Force Measurement, and Slip Detection in Robotic Gripper",
+          "date": "2026-09-02",
+          "url": "https://doi.org/10.1109/jsen.2026.3727996",
+          "abstract": "This article presents a compact multimodal tactile sensor integrating triboelectric, bending, and pressure-sensing elements for robotic automation manipulation. Four triboelectric electrode pairs with different friction materials are used for surface-material recognition, while a bending sensor embedded in a centrally located silicone protrusion responds to tangential deformation associated with object slip. A pressure sensor beneath a rigid support structure measures the normal gripping force. Finite-element analysis was used to optimize the geometry of the central protrusion and the support-pillar height to improve the sensitivity and stability of slip detection. Experimental results show that the pressure-sensing unit provides a response range of 0–100 N, whereas the bending-sensing unit responds to tangential displacements of 0–4 mm. The triboelectric-sensing unit achieves classification of six materials via a 1-D convolutional neural network, with a test accuracy of 99.17%. In a robotic-grasping experiment, the sensor recognized the surface materials of three cups and detected slip induced by a progressively increasing payload. The detected slip signal automatically triggered an increase in gripping force and prevented further downward motion of the cup. These results demonstrate the feasibility of integrating material recognition, force measurement, and slip detection into a single tactile sensing device for adaptive robotic grasping."
+        },
+        "W7213335426": {
+          "title": "SlipSense: Multimodal Tactile Learning for Low-Latency and Generalized Slip Detection",
+          "date": "2026-09-14",
+          "url": "https://doi.org/10.48550/arxiv.2609.15910",
+          "abstract": "Slip detection is fundamental to dexterous manipulation, yet existing systems often lack precise characterization of detection latency and cross-platform generalization. We present SlipSense, a multimodal tactile slip-detection framework built on TacV5, a compact sensor integrating a $32 \\times 32$ piezoresistive array operating at 240 Hz and a 3-axis MEMS accelerometer operating at 8 kHz. The piezoresistive array captures spatial pressure distributions, while the accelerometer captures friction-induced vibrations, providing complementary slip cues. The framework performs modality-specific encoding, intra-sensor fusion, and cross-modal attention with causal temporal prediction at 240 Hz. Experiments on a dataset of 1.4 million frames spanning 37 objects demonstrate the complementarity of the two modalities. SlipSense achieves 96.7% Macro F1 with a false-positive rate below 1.6%, detecting 76% of slip events within 23.1 ms. When trained solely on UMI data, SlipSense generalizes zero-shot to a Tesollo dexterous hand, transferring across unseen objects, distinct sensor units, and robotic platforms without retraining."
+        },
+        "W7214754382": {
+          "title": "Potentials and limitations of RoboSkin: a MEMS pressure sensor based tactile sensing solution",
+          "date": "2026-09-29",
+          "url": "https://doi.org/10.1007/s00502-026-01455-0",
+          "abstract": "Tactile sensing has become a key enabling technology for robotic manipulation by providing robots with information about physical interactions, including contact, force, slip, and object properties. Among the various tactile sensing approaches, RoboSkin employs commercially available MEMS pressure sensors embedded within compliant elastomeric structures to realize compact, robust, and scalable tactile sensing systems. By combining low-cost hardware with customizable mechanical transduction layers, RoboSkin offers a versatile platform for applications ranging from dexterous manipulation to industrial gripping. This paper reviews the RoboSkin concept, covering its underlying measurement principle, manufacturing approach, and scalable system architecture. The evolution of the technology is discussed through developments in tactile sensor arrays, contact localization, force estimation, slip detection, multimodal sensing, and application-specific mechanical optimization. The reviewed implementations demonstrate that the modular architecture can be scaled from individual sensing elements to distributed arrays while retaining the same fundamental measurement principle. They further show that the geometry and material properties of the mechanical transduction layer strongly govern sensitivity, measurement range, spatial response, hysteresis, and cross-talk, making its design central to application-specific sensor performance. Finally, the key potential and current limitations of the RoboSkin concept are analyzed. Overall, RoboSkin has evolved into a versatile and scalable tactile sensing platform that provides a practical foundation for next-generation robotic manipulation systems."
+        },
+        "W7221797764": {
+          "title": "Slip detection with combined tactile and visual information",
+          "date": "2026-10-14",
+          "url": "https://doi.org/10.1016/j.sna.2026.118596",
+          "abstract": ""
+        },
+        "W7221930810": {
+          "title": "Distributed Micropneumatic Sensors for Soft Robots to Detect Touch and Pose",
+          "date": "2026-10-14",
+          "url": "https://doi.org/10.1002/adrr.70186",
+          "abstract": "Soft robots benefit from their compliant materials, but the potential of safe and reliable operation remains limited without integration of strain and tactile sensors to detect contact, collisions, and robot pose. While humans achieve dexterous grasping through a dense distribution of mechanoreceptors in their hands, soft robotic grippers likewise need touch and pose sensing. Soft grippers often use pneumatic actuators, but integrating electrical or optical sensors to such actuators complicates their fabrication. Recently, we have reported a novel class of stretchable sensors, where the tactile pressure or strain measurement is based on measuring changes in airflow resistance caused by the deformation of a soft microchannel. These sensors are fabricated using identical techniques and materials as soft pneumatic actuators. In this work, we present a three‐fingered soft gripper with 18 distributed micropneumatic sensors. Each finger consists of a pneumatic actuator and six micropneumatic sensors. We demonstrate that multichannel micropneumatic sensing enables reliable detection of finger pose and object contact, supporting object recognition during grasping. Overall, the work provides a solution for integrating touch and pose sensing into soft robots without requiring additional fabrication methods or materials beyond those used for pneumatic actuators."
+        },
+        "W7223097930": {
+          "title": "Learning Tactile-Aware Hand Representations from Human Hand-Object Interaction Data",
+          "date": "2026-10-20",
+          "url": "https://doi.org/10.48550/arxiv.2610.27995",
+          "abstract": "Tactile representation learning for dexterous manipulation often requires substantial robot-side data collection, limiting its scalability across different hands and sensors. We explore whether large-scale human hand-object interaction (HOI) data can provide a useful prior for robotic tactile learning. To this end, we propose HuTact, a framework that pretrains tactile-aware hand representations from human HOI data without requiring real tactile signals during pretraining. HuTact transfers the interaction structure learned from human hand motions to robotic tactile observations and can be further adapted with a small amount of unlabeled robot interaction data. We evaluate HuTact on tactile perception and manipulation tasks, including grasp prediction, slip detection, object classification, and tactile-conditioned policy learning. Across these tasks, human HOI pretraining improves data efficiency and provides a strong initialization for downstream learning. Notably, with HOI pretraining followed by midtraining on unlabeled robot play data, HuTact achieves 88.26% Macro-F1 on grasp prediction using only 25\\% of the labeled downstream data, comparable to training from scratch on the full labeled dataset (88.23%). These results suggest that human interaction data can serve as a scalable complementary source for robotic tactile representation learning."
+        },
+        "W7225141652": {
+          "title": "Cellulose-Based Gels for Intelligent Tactile Electronic Skin: From Materials Design to Dexterous Robotic Manipulation",
+          "date": "2026-11-03",
+          "url": "https://doi.org/10.3390/gels12111002",
+          "abstract": "Cellulose-based gels are emerging as promising soft materials for tactile electronic skin (e-skin) because of their tunable network structures, mechanical compliance, sustainability, and compatibility with ionic and electronic conduction. This review examines recent progress from material and structural engineering to tactile sensing, machine learning (ML)-assisted signal interpretation, and robotic manipulation. Particular attention is given to regenerated cellulose, nanocellulose, bacterial cellulose (BC), and carboxymethyl cellulose (CMC) systems, together with hierarchical porosity, anisotropic architectures, conductive fillers, and interfacial design strategies that improve sensitivity, sensing range, response speed, and mechanical stability. Representative demonstrations of wearable sensing, spatial pressure mapping, multimodal tactile acquisition, and sensor array integration are summarized and compared. The review further discusses how ML methods can extract task-relevant information from nonlinear and multimodal gel sensor signals, including handwriting, motion, material, texture, and object recognition. Studies on non-cellulosic hydrogel e-skin systems are included where they provide transferable approaches for tactile reconstruction, robotic integration, slip detection, and feedback control. Current evidence supports cellulose-based gels for soft tactile sensing, whereas transferable ML interpretation and robust robot-mounted, closed-loop manipulation remain less extensively validated. Future progress will require closer integration of material design, independent data validation, multimodal sensing, environmental stability, and task-specific robotic evaluation."
+        },
+        "W7225244676": {
+          "title": "Trends in Tactile Feedback-based Grasp Intelligence and Applications in Precision Manufacturing",
+          "date": "2026-11-01",
+          "url": "https://doi.org/10.7736/jkspe.026.00069",
+          "abstract": "Robotic grasping in unstructured environments demands closed-loop feedback that goes beyond conventional fixed open-loop force control. Vision sensors suffer from occlusion at the instant of contact, whereas wrist-mounted force/torque sensors cannot resolve local shear stress distributions or incipient slip at multi-contact interfaces. Tactile sensors bridge this gap by mapping high-dimensional contact physics directly and in real time. This paper surveys grasp intelligence technology within a Perception–State Estimation–Action framework. Specifically, it reviews optical and arraytype tactile sensors; slip detection algorithms, ranging from physics-based local deformation analysis to deep spatiotemporal networks; and active closed-loop force regulation, including diffusion-policy-based reactive control. Applications in precision semiconductor and electronics assembly are then discussed. Finally, outstanding challenges in mechanical durability, ultra-low-latency data processing, intelligent tactile skin, and multi-modal Vision-Language-Action integration are identified as priorities for future research."
+        }
+      }
+    },
+    "failed-pickup": {
+      "goal": "Who used tactile feedback to regrasp an object after a failed pickup or unstable grip on a physical robot?",
+      "criterion": "Original research showing a physical robot using tactile feedback to adjust or retry a grasp after instability or failure. Generic grasp planning, detection alone, or a policy with no documented grasp recovery does not count.",
+      "papers_checked": 45,
+      "searches": [
+        "(regrasp OR regrasping OR \"grasp recovery\" OR \"grasp adjustment\" OR \"grasp correction\") AND (tactile OR visuotactile OR \"touch sensing\") AND (robot OR robotic OR robotics OR gripper)"
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "name": "Wen Sin Lor",
+            "author": "https://openalex.org/A5133367941",
+            "work": "W7213905502"
+          },
+          {
+            "name": "Nima Fazeli",
+            "author": "https://openalex.org/A5031338070",
+            "work": "W7225167288"
+          },
+          {
+            "name": "Zuhao Ge",
+            "author": "https://openalex.org/A5043002448",
+            "work": "W7213308421"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          },
+          {
+            "name": "Kiyanoush Nazari",
+            "author": "https://openalex.org/A5023942210",
+            "work": "W7222180813"
+          }
+        ],
+        "vector": [
+          {
+            "name": "Jean-Philippe Roberge",
+            "author": "https://openalex.org/A5019399641",
+            "work": "W7165422510"
+          },
+          {
+            "name": "Nima Fazeli",
+            "author": "https://openalex.org/A5031338070",
+            "work": "W7225167288"
+          },
+          {
+            "name": "Roberto Calandra",
+            "author": "https://openalex.org/A5002235575",
+            "work": "W7220946873"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          },
+          {
+            "name": "Sadeq H. Bakhy",
+            "author": "https://openalex.org/A5040387725",
+            "work": "W7162629449"
+          }
+        ],
+        "hybrid": [
+          {
+            "name": "Roberto Calandra",
+            "author": "https://openalex.org/A5002235575",
+            "work": "W7220946873"
+          },
+          {
+            "name": "Jean-Philippe Roberge",
+            "author": "https://openalex.org/A5019399641",
+            "work": "W7165422510"
+          },
+          {
+            "name": "Daniel Seita",
+            "author": "https://openalex.org/A5041660944",
+            "work": "W7214035360"
+          },
+          {
+            "name": "Nima Fazeli",
+            "author": "https://openalex.org/A5031338070",
+            "work": "W7225167288"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          }
+        ]
+      },
+      "evidence": {
+        "W7162629449": {
+          "title": "A review of adaptive intelligence in tactile sensing robotic hands for human centered dexterous control",
+          "date": "2026-05-28",
+          "url": "https://doi.org/10.1007/s44245-026-00275-y",
+          "abstract": "The development of dexterous hands that can accommodate and reason about contact uncertainty—rather than blindly following pre-planned trajectories—remains one of the most consequential unsolved problems in robotics engineering. This article reviews 115 studies published between January 2020 and December 2025, synthesising advances across the hand–arm pipeline in four areas: embodiment, tactile and multimodal perception (slip detection, contact-state estimation, texture recognition, local geometry, and stiffness inference), dexterous control and learning, and human-centered deployment. Several patterns recur consistently across the reviewed corpus. Tendon-driven systems remain the dominant hand architecture, yet many evaluations underreport the limitations imposed by friction, hysteresis, and calibration drift, which together erode repeatability in ways that matter for sustained deployment. Soft and compliant end-effectors broaden the safety envelope in human-shared settings but generally reduce the precision available for fine in-hand manipulation. Across the reviewed studies, vision–tactile fusion was frequently associated with stronger manipulation robustness than vision-only baselines; this advantage holds across task types, though the magnitude varies with sensing quality and controller design. Within the reviewed corpus, pure reinforcement learning pipelines remained predominantly confined to simulation or simplified hardware, while model-based and hybrid controllers appeared more consistently on real hardware under deployment-grade latency and safety constraints. Four gaps recur across all reviewed areas: principled coupling of semantic reasoning with tactile execution, credible safety certification for close human–robot proximity, the absence of standardised benchmark reporting, and unresolved long-horizon reliability. A deployment-oriented evaluation framework and practical readiness criteria are synthesised to guide future research priorities."
+        },
+        "W7165422510": {
+          "title": "Shape-Based Extrapolation of Contact Patterns to Support Tactile Regrasping",
+          "date": "2026-06-20",
+          "url": "https://doi.org/10.20965/jrm.2026.p0740",
+          "abstract": "A method is proposed to support robotic regrasping by leveraging tactile data to extrapolate unseen contact regions. Initial tactile feedback from multimodal capacitive sensors mounted on robotic fingers was used to classify the object shape into prototypical categories. Based on this classification, shape-specific extrapolation strategies extend the tactile map beyond the initial contact area, providing a computationally efficient estimate of potential contact without requiring complex physical simulations. The extrapolated regions were evaluated against measured contact data collected via a systematic grid-based scan using three metrics: the tactile centroid deviation, defined as the Euclidean distance between the geometric centers of binary contact regions; the grasp success rate estimated by a pretrained grasp assessment network; and the structural similarity index to assess local structural fidelity. Experiments on cuboidal, spherical, and cylindrical objects demonstrated the effectiveness of the approach in predicting unseen contact and identifying safe zones where extrapolated and real contacts align. The results showed reliable performance for small rigid objects, with the shape classifier achieving 94.3% accuracy on a held-out test set. However, a reduced accuracy was observed for larger, highly curved geometries, likely due to the limited curvature resolution of the tactile sensors. Large-diameter cylinders are occasionally misclassified as cuboids. Potential improvements include enlarging the dataset, refining the classifier, and integrating high-resolution sensors to enhance adaptability and precision."
+        },
+        "W7166240367": {
+          "title": "VibeAct: Vibration to Actions for Contact-Rich Reactive Robot Dexterity",
+          "date": "2026-06-25",
+          "url": "https://doi.org/10.48550/arxiv.2606.27344",
+          "abstract": "Dexterous manipulation depends on contact events that are fast, local, and often visually occluded. Piezoelectric microphones provide compact, high-bandwidth sensing of these interactions, but the resulting vibro-acoustic signals are difficult to simulate faithfully for end-to-end sim-to-real policy learning on dexterous robot hands. We propose VibeAct, a framework that bridges real vibrotactile sensing and simulation-based reinforcement learning through a shared compact tactile representation. Guided by the microphones' sensitivity to contact transients and sliding-induced vibrations, we define this representation as binary contact onset, binary slip presence, and scalar slip magnitude for each fingertip. In the real world, we embed piezoelectric microphones in a dexterous robot hand and collect vibro-acoustic signals synchronized with robot and object states during teleoperation. We replay the recorded states in a calibrated digital clone to generate per-finger contact and slip labels for training a tactile estimator to infer the tactile representation from real microphone signals. In simulation, manipulation policies are trained using the same representation computed directly from simulated contact dynamics. This decoupling lets policies exploit rapid tactile feedback without simulating raw audio. Across eight contact-rich manipulation tasks, VibeAct improves average success from 21.6% to 50.5% over a baseline using proprioception and point clouds in simulation. The transferred policies also outperform the baseline on all three tasks evaluated on a physical dexterous hand-arm platform. Project videos and additional details are at https://vibeact.github.io/."
+        },
+        "W7213308421": {
+          "title": "Bench2Dex: Benchmarking Visuo-Tactile Bimanual Dexterous Manipulation Across Dexterous Hands",
+          "date": "2026-09-14",
+          "url": "https://doi.org/10.48550/arxiv.2609.15726",
+          "abstract": "Tactile sensing provides contact information that can be difficult to infer from vision alone, but tactile hardware for dexterous hands has not converged to a common design. Dexterous hands differ in finger structure, contact surfaces, and sensor layouts, while simulated tactile signals still differ from measurements produced by physical sensors. These factors make it difficult to study visuo-tactile manipulation across diverse dexterous hands within a consistent experimental setting. We present Bench2Dex, a simulation benchmark for visuo-tactile bimanual manipulation across 12 dexterous hands. We adapt existing robot models with a shared simulated tactile interface that converts local contact geometry into image-like tactile observations. The interface provides a consistent observation format across different hand morphologies without attempting to reproduce the output of a specific physical tactile sensor. Bench2Dex includes 26 bimanual manipulation tasks that involve tool use, articulated-object interaction, and multi-stage manipulation, together with about 1.3K human-teleoperated demonstrations. The benchmark provides synchronized visual, tactile, proprioceptive, action, and object-state observations, together with executable task metrics. For robustness, we group seven perturbation types into invariance axis, where the correct action does not change, and equivariance axis, where the correct action changes together with the perturbation. We evaluate ACT, Diffusion Policy, pi0.5, and GR00T N1.5 on Bench2Dex and report their performance and failure modes. Bench2Dex is meant as a platform for studying visuo-tactile learning across dexterous hands. It does not assume that simulated tactile observations can replace real tactile sensing; it offers a shared setting for algorithm development while tactile hardware and simulation models are still evolving."
+        },
+        "W7213905502": {
+          "title": "Shake to Learn: Dynamic Interrogation of Hidden Object Physics for Robotic Manipulation with Physical Reservoir Computing",
+          "date": "2026-09-17",
+          "url": "https://doi.org/10.48550/arxiv.2609.20970",
+          "abstract": "Many physical properties relevant to robotic manipulation are hidden from vision. A sealed object, for example, may reveal little about its center of mass (COM) or internal contents until it is lifted, shaken, or otherwise dynamically perturbed. This study shows that such interactions can enable a new modality of robotic perception and learning, in which interaction-induced dynamic responses are used to infer object physics that is inaccessible to conventional sensing. We implement this idea using an origami-inspired soft robotic arm that functions as a physical reservoir computer. After grasping an object, the arm is excited by a fixed shaking input at its base, and the resulting ringdown response is recorded through either camera tracking or embedded sensors. Because the input is held constant across trials, hidden object properties, such as the COM position, are encoded through their effect on the dynamics of the coupled robot-object system. A lightweight linear readout can then decode these dynamics to recover interpretable information about the hidden object physics. Using this framework, the soft robotic arm reservoir completed three tasks of increasing difficulty: inferring the orientation of the object's hidden COM, inferring the COM distance from the grasp point, and using the inferred COM information to guide a subsequent regrasp. We further develop a dynamic summary representation of the ringdown response that improves prediction accuracy. Together, these results establish shake-to-learn mechanical interrogation as a promising strategy for robotic systems to convert brief physical interactions into actionable cues about hidden object properties for downstream manipulation."
+        },
+        "W7214035360": {
+          "title": "When Does Touch Matter? Charting the Vision-Interaction Gap in Cluttered Dexterous Grasping",
+          "date": "2026-09-21",
+          "url": "https://doi.org/10.48550/arxiv.2609.24068",
+          "abstract": "Dexterous grasping in clutter poses a basic sensing question: when do tactile measurements and external wrench estimates improve on visual geometry? Occlusion and contact can obscure grasp quality, motivating a controlled evaluation of these interaction signals. We present a controlled real-world study over five tabletop scene conditions on a dexterous hand (LEAP Hand) with vision, per-finger and wrist wrench estimates, and distributed fingertip taxels. With demonstrations, visual observations, action space, and compliant control fixed, we compare diffusion policies trained by imitation learning on vision only, wrench, taxels, or all combined, plus representation and fusion baselines. The combined policy succeeds in 24/25 trials versus 14/25 for vision only, and 15/15 versus 6/15 across the three confined conditions. Ablations show that wrench and taxel feedback are complementary. Behavioral comparisons show that interaction feedback enables earlier rejection of inadequate contacts, regrasping before lift, and more stable grasps. To our knowledge, this is the first real-world study to combine and separately evaluate these interaction modalities for target-oriented dexterous grasping in clutter. These results chart a widening vision-interaction gap and position cluttered dexterous grasping as a benchmark for determining when the learned policy needs interaction sensing. Project website: https://interaction-dex-grasp.github.io/"
+        },
+        "W7220946873": {
+          "title": "Temporal Visuo-Tactile Learning for Dexterous Grasp Stability",
+          "date": "2026-10-07",
+          "url": "https://doi.org/10.48550/arxiv.2610.10283",
+          "abstract": "Humans can grasp everyday objects with almost perfect success rates using fingertip tactile feedback, yet much of the robotic grasping literature emphasizes vision-based grasp selection with parallel grippers. In this work, we systematically investigate how high-resolution, dynamic tactile sensing contributes to grasp stability prediction and model-guided grasping in dexterous robotic hands. To this end, we collected a dataset of 10,000 grasp trials across 200 objects using a multi-fingered robotic hand equipped with four Digit 360 tactile sensors, recording external vision, proprioception, and tactile streams throughout each grasp. With this dataset, we trained end-to-end temporal multimodal models to predict post-lift stability from pre-lift grasp observations and compared sensing modalities and encoding backbones. Experimental results and controlled input ablations show that incorporating touch, and particularly high-resolution, dynamic touch, improves grasp stability prediction. Finally, we deployed the learned predictor as an online stability gate on the real robot, where visuo-tactile model-guided regrasping improved the success rate among executed lifts by 10.5 percentage points over a non-tactile gate. These results show how rich fingertip sensing and expressive temporal models that capture the dynamics of touch can support learned grasping with multi-fingered hands without explicit contact or force modeling, providing a scalable data-driven path from tactile experience toward stable dexterous manipulation. The dataset is publicly available at https://lasr-lab.github.io/dexterous-grasp-stability/."
+        },
+        "W7222180813": {
+          "title": "Tactile-Guided Robot Learning: From Representation Learning to Foundation Models",
+          "date": "2026-10-14",
+          "url": "https://doi.org/10.48550/arxiv.2610.20134",
+          "abstract": "Tactile sensing is becoming central to robust, adaptive, and dexterous robotic manipulation. Beyond its traditional role in contact detection and reactive control, touch is increasingly used to learn transferable representations, condition manipulation policies, and support embodied physical reasoning. Yet existing surveys largely emphasize tactile hardware and perception, leaving the rapid shift toward learning-based tactile manipulation insufficiently synthesized. This paper reviews tactile-guided skill learning from a learning-centric perspective, organized by the functional role of touch across the learning and control pipeline. We examine tactile representation and policy learning, tactile foundation models, predictive and adaptive control, and generalization across objects, tasks, sensors, embodiments, and simulation-to-real transfer. Across these directions, we identify common design principles and remaining challenges in learning transferable physical representations, integrating semantic reasoning with contact-level control, and scaling tactile learning across heterogeneous data and hardware. Finally, we outline emerging directions toward tactile foundation and world models that can predict, reason about, and adapt physical interactions. Together, this review characterizes the transition of touch from a task-specific feedback signal toward a core modality for general-purpose embodied intelligence. An accompanying database of the reviewed literature and associated resources is available at https://sites.google.com/view/touch-in-robot-learning-review."
+        },
+        "W7225167288": {
+          "title": "Exploring Proximity and Tactile Sensing for Robotic Manipulation",
+          "date": "2026-11-02",
+          "url": "https://doi.org/10.48550/arxiv.2611.03489",
+          "abstract": "Pre-touch sensing, or sensing information about an object before contact, is an attractive modality for robot hands as it can allow a robot to anticipate and respond to a contact before it happens. In this work, we introduce ToFTouch, a multimodal tactile sensor combining three multizone (4$\\times$4 resolution) time-of-flight sensors with an optics-based pressure sensing array. We mount this sensor on a parallel jaw gripper and demonstrate its utility on three distinct tasks: (i) pre-grasp adjustment, (ii) item extraction from clutter, and (iii) item insertion into tight spaces. For pre-grasp adjustment, ToF feedback reduced cycle time by 7.4$\\%$ by enabling anticipatory gripper closure during approach. For extraction, ToF sensing enabled successful retrieval across all tested depth offsets ($\\pm$2 cm) deviating from the nominal pick point, including conditions where baseline approaches failed, with standard deviations below 0.4 cm. For insertion into dense clutter, we explore the proximity and tactile information provided from ToFTouch during an insertion trajectory. The results demonstrate the utility of multizone ToF sensing in a manipulation environment."
+        }
+      }
+    },
+    "multi-finger": {
+      "goal": "Find researchers who worked on tactile slip detection or regrasping on a multi-finger robot hand in the last six months.",
+      "criterion": "Original research explicitly using tactile feedback for slip detection or reactive regrasp on a dexterous or multi-finger robotic hand. A two-jaw gripper or unspecified hand is insufficient.",
+      "papers_checked": 80,
+      "searches": [
+        "(\"slip detection\" OR \"incipient slip\" OR \"slip prediction\" OR \"slip sensing\") AND (tactile OR visuotactile OR \"touch sensing\") AND (robot OR robotic OR robotics OR gripper)",
+        "(regrasp OR regrasping OR \"grasp recovery\" OR \"grasp adjustment\" OR \"grasp correction\") AND (tactile OR visuotactile OR \"touch sensing\") AND (robot OR robotic OR robotics OR gripper)"
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "name": "Roberto Calandra",
+            "author": "https://openalex.org/A5002235575",
+            "work": "W7220946873"
+          },
+          {
+            "name": "Mika Pihlajamäki",
+            "author": "https://openalex.org/A5015417004",
+            "work": "W7221930810"
+          },
+          {
+            "name": "Zuhao Ge",
+            "author": "https://openalex.org/A5043002448",
+            "work": "W7213308421"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          },
+          {
+            "name": "Daniel Seita",
+            "author": "https://openalex.org/A5041660944",
+            "work": "W7214035360"
+          }
+        ],
+        "vector": [
+          {
+            "name": "jiangyu Hu",
+            "author": "https://openalex.org/A5135315253",
+            "work": "W7221797764"
+          },
+          {
+            "name": "Yingzhong Tian",
+            "author": "https://openalex.org/A5030713680",
+            "work": "W7206215679"
+          },
+          {
+            "name": "Aghil Yousefi‐Koma",
+            "author": "https://openalex.org/A5019618228",
+            "work": "W7203461770"
+          },
+          {
+            "name": "Sadeq H. Bakhy",
+            "author": "https://openalex.org/A5040387725",
+            "work": "W7162629449"
+          },
+          {
+            "name": "Matteo Grimaldi",
+            "author": "https://openalex.org/A5009969525",
+            "work": "W7213335426"
+          }
+        ],
+        "hybrid": [
+          {
+            "name": "Yingzhong Tian",
+            "author": "https://openalex.org/A5030713680",
+            "work": "W7206215679"
+          },
+          {
+            "name": "Matteo Grimaldi",
+            "author": "https://openalex.org/A5009969525",
+            "work": "W7213335426"
+          },
+          {
+            "name": "Jeffrey Ichnowski",
+            "author": "https://openalex.org/A5005587345",
+            "work": "W7166240367"
+          },
+          {
+            "name": "Roberto Calandra",
+            "author": "https://openalex.org/A5002235575",
+            "work": "W7220946873"
+          },
+          {
+            "name": "Togzhan Syrymova",
+            "author": "https://openalex.org/A5018925947",
+            "work": "W7172483567"
+          }
+        ]
+      },
+      "evidence": {
+        "W7162629449": {
+          "title": "A review of adaptive intelligence in tactile sensing robotic hands for human centered dexterous control",
+          "date": "2026-05-28",
+          "url": "https://doi.org/10.1007/s44245-026-00275-y",
+          "abstract": "The development of dexterous hands that can accommodate and reason about contact uncertainty—rather than blindly following pre-planned trajectories—remains one of the most consequential unsolved problems in robotics engineering. This article reviews 115 studies published between January 2020 and December 2025, synthesising advances across the hand–arm pipeline in four areas: embodiment, tactile and multimodal perception (slip detection, contact-state estimation, texture recognition, local geometry, and stiffness inference), dexterous control and learning, and human-centered deployment. Several patterns recur consistently across the reviewed corpus. Tendon-driven systems remain the dominant hand architecture, yet many evaluations underreport the limitations imposed by friction, hysteresis, and calibration drift, which together erode repeatability in ways that matter for sustained deployment. Soft and compliant end-effectors broaden the safety envelope in human-shared settings but generally reduce the precision available for fine in-hand manipulation. Across the reviewed studies, vision–tactile fusion was frequently associated with stronger manipulation robustness than vision-only baselines; this advantage holds across task types, though the magnitude varies with sensing quality and controller design. Within the reviewed corpus, pure reinforcement learning pipelines remained predominantly confined to simulation or simplified hardware, while model-based and hybrid controllers appeared more consistently on real hardware under deployment-grade latency and safety constraints. Four gaps recur across all reviewed areas: principled coupling of semantic reasoning with tactile execution, credible safety certification for close human–robot proximity, the absence of standardised benchmark reporting, and unresolved long-horizon reliability. A deployment-oriented evaluation framework and practical readiness criteria are synthesised to guide future research priorities."
+        },
+        "W7166240367": {
+          "title": "VibeAct: Vibration to Actions for Contact-Rich Reactive Robot Dexterity",
+          "date": "2026-06-25",
+          "url": "https://doi.org/10.48550/arxiv.2606.27344",
+          "abstract": "Dexterous manipulation depends on contact events that are fast, local, and often visually occluded. Piezoelectric microphones provide compact, high-bandwidth sensing of these interactions, but the resulting vibro-acoustic signals are difficult to simulate faithfully for end-to-end sim-to-real policy learning on dexterous robot hands. We propose VibeAct, a framework that bridges real vibrotactile sensing and simulation-based reinforcement learning through a shared compact tactile representation. Guided by the microphones' sensitivity to contact transients and sliding-induced vibrations, we define this representation as binary contact onset, binary slip presence, and scalar slip magnitude for each fingertip. In the real world, we embed piezoelectric microphones in a dexterous robot hand and collect vibro-acoustic signals synchronized with robot and object states during teleoperation. We replay the recorded states in a calibrated digital clone to generate per-finger contact and slip labels for training a tactile estimator to infer the tactile representation from real microphone signals. In simulation, manipulation policies are trained using the same representation computed directly from simulated contact dynamics. This decoupling lets policies exploit rapid tactile feedback without simulating raw audio. Across eight contact-rich manipulation tasks, VibeAct improves average success from 21.6% to 50.5% over a baseline using proprioception and point clouds in simulation. The transferred policies also outperform the baseline on all three tasks evaluated on a physical dexterous hand-arm platform. Project videos and additional details are at https://vibeact.github.io/."
+        },
+        "W7172483567": {
+          "title": "VarTip: Skin-Inspired Multimodal Variable Friction Sensor for Robotics",
+          "date": "2026-08-05",
+          "url": "https://doi.org/10.1109/jsen.2026.3718717",
+          "abstract": "This article focuses on multimodal tactile sensors designed as a combination of high-bandwidth, low-force sensing range MEMS accelerometers and low-bandwidth, high-force sensing range force sensors. These sensors are typically molded within one isotropic body of anthropomorphic shape, with uniform surface properties to provide a robust grip and prevent slippage. During pregrasp exploratory touch—e.g., texture/material classification, friction estimation, or incipient slip detection—it is desirable to obtain light contact with low friction to observe friction-induced vibrations. We tackle this problem by designing a variable friction tactile sensor incorporating two surface types for subtle contact and robust grasp. A magnet and Hall-effect sensor are fixed within tough silicone rubber to quantify the magnitude of compression under mechanical load. To capture vibrations during slip, a soft silicone rubber is used, with a MEMS accelerometer inserted in it. To evaluate our approach, we test it using robot manipulator and objects of different textures. The results showed that the best texture classification model achieves an average accuracy of 93.33%. Furthermore, we illustrate the practical application of our sensor in robot manipulation tasks."
+        },
+        "W7203461770": {
+          "title": "A flexible piezoresistive tactile measurement system with hierarchical event-driven signal processing for real-time incipient slip detection and localization",
+          "date": "2026-11-04",
+          "url": "https://doi.org/10.1016/j.measurement.2026.123781",
+          "abstract": ""
+        },
+        "W7206215679": {
+          "title": "A Multimodal Tactile Sensor for Material Recognition, Force Measurement, and Slip Detection in Robotic Gripper",
+          "date": "2026-09-02",
+          "url": "https://doi.org/10.1109/jsen.2026.3727996",
+          "abstract": "This article presents a compact multimodal tactile sensor integrating triboelectric, bending, and pressure-sensing elements for robotic automation manipulation. Four triboelectric electrode pairs with different friction materials are used for surface-material recognition, while a bending sensor embedded in a centrally located silicone protrusion responds to tangential deformation associated with object slip. A pressure sensor beneath a rigid support structure measures the normal gripping force. Finite-element analysis was used to optimize the geometry of the central protrusion and the support-pillar height to improve the sensitivity and stability of slip detection. Experimental results show that the pressure-sensing unit provides a response range of 0–100 N, whereas the bending-sensing unit responds to tangential displacements of 0–4 mm. The triboelectric-sensing unit achieves classification of six materials via a 1-D convolutional neural network, with a test accuracy of 99.17%. In a robotic-grasping experiment, the sensor recognized the surface materials of three cups and detected slip induced by a progressively increasing payload. The detected slip signal automatically triggered an increase in gripping force and prevented further downward motion of the cup. These results demonstrate the feasibility of integrating material recognition, force measurement, and slip detection into a single tactile sensing device for adaptive robotic grasping."
+        },
+        "W7213308421": {
+          "title": "Bench2Dex: Benchmarking Visuo-Tactile Bimanual Dexterous Manipulation Across Dexterous Hands",
+          "date": "2026-09-14",
+          "url": "https://doi.org/10.48550/arxiv.2609.15726",
+          "abstract": "Tactile sensing provides contact information that can be difficult to infer from vision alone, but tactile hardware for dexterous hands has not converged to a common design. Dexterous hands differ in finger structure, contact surfaces, and sensor layouts, while simulated tactile signals still differ from measurements produced by physical sensors. These factors make it difficult to study visuo-tactile manipulation across diverse dexterous hands within a consistent experimental setting. We present Bench2Dex, a simulation benchmark for visuo-tactile bimanual manipulation across 12 dexterous hands. We adapt existing robot models with a shared simulated tactile interface that converts local contact geometry into image-like tactile observations. The interface provides a consistent observation format across different hand morphologies without attempting to reproduce the output of a specific physical tactile sensor. Bench2Dex includes 26 bimanual manipulation tasks that involve tool use, articulated-object interaction, and multi-stage manipulation, together with about 1.3K human-teleoperated demonstrations. The benchmark provides synchronized visual, tactile, proprioceptive, action, and object-state observations, together with executable task metrics. For robustness, we group seven perturbation types into invariance axis, where the correct action does not change, and equivariance axis, where the correct action changes together with the perturbation. We evaluate ACT, Diffusion Policy, pi0.5, and GR00T N1.5 on Bench2Dex and report their performance and failure modes. Bench2Dex is meant as a platform for studying visuo-tactile learning across dexterous hands. It does not assume that simulated tactile observations can replace real tactile sensing; it offers a shared setting for algorithm development while tactile hardware and simulation models are still evolving."
+        },
+        "W7213335426": {
+          "title": "SlipSense: Multimodal Tactile Learning for Low-Latency and Generalized Slip Detection",
+          "date": "2026-09-14",
+          "url": "https://doi.org/10.48550/arxiv.2609.15910",
+          "abstract": "Slip detection is fundamental to dexterous manipulation, yet existing systems often lack precise characterization of detection latency and cross-platform generalization. We present SlipSense, a multimodal tactile slip-detection framework built on TacV5, a compact sensor integrating a $32 \\times 32$ piezoresistive array operating at 240 Hz and a 3-axis MEMS accelerometer operating at 8 kHz. The piezoresistive array captures spatial pressure distributions, while the accelerometer captures friction-induced vibrations, providing complementary slip cues. The framework performs modality-specific encoding, intra-sensor fusion, and cross-modal attention with causal temporal prediction at 240 Hz. Experiments on a dataset of 1.4 million frames spanning 37 objects demonstrate the complementarity of the two modalities. SlipSense achieves 96.7% Macro F1 with a false-positive rate below 1.6%, detecting 76% of slip events within 23.1 ms. When trained solely on UMI data, SlipSense generalizes zero-shot to a Tesollo dexterous hand, transferring across unseen objects, distinct sensor units, and robotic platforms without retraining."
+        },
+        "W7214035360": {
+          "title": "When Does Touch Matter? Charting the Vision-Interaction Gap in Cluttered Dexterous Grasping",
+          "date": "2026-09-21",
+          "url": "https://doi.org/10.48550/arxiv.2609.24068",
+          "abstract": "Dexterous grasping in clutter poses a basic sensing question: when do tactile measurements and external wrench estimates improve on visual geometry? Occlusion and contact can obscure grasp quality, motivating a controlled evaluation of these interaction signals. We present a controlled real-world study over five tabletop scene conditions on a dexterous hand (LEAP Hand) with vision, per-finger and wrist wrench estimates, and distributed fingertip taxels. With demonstrations, visual observations, action space, and compliant control fixed, we compare diffusion policies trained by imitation learning on vision only, wrench, taxels, or all combined, plus representation and fusion baselines. The combined policy succeeds in 24/25 trials versus 14/25 for vision only, and 15/15 versus 6/15 across the three confined conditions. Ablations show that wrench and taxel feedback are complementary. Behavioral comparisons show that interaction feedback enables earlier rejection of inadequate contacts, regrasping before lift, and more stable grasps. To our knowledge, this is the first real-world study to combine and separately evaluate these interaction modalities for target-oriented dexterous grasping in clutter. These results chart a widening vision-interaction gap and position cluttered dexterous grasping as a benchmark for determining when the learned policy needs interaction sensing. Project website: https://interaction-dex-grasp.github.io/"
+        },
+        "W7220946873": {
+          "title": "Temporal Visuo-Tactile Learning for Dexterous Grasp Stability",
+          "date": "2026-10-07",
+          "url": "https://doi.org/10.48550/arxiv.2610.10283",
+          "abstract": "Humans can grasp everyday objects with almost perfect success rates using fingertip tactile feedback, yet much of the robotic grasping literature emphasizes vision-based grasp selection with parallel grippers. In this work, we systematically investigate how high-resolution, dynamic tactile sensing contributes to grasp stability prediction and model-guided grasping in dexterous robotic hands. To this end, we collected a dataset of 10,000 grasp trials across 200 objects using a multi-fingered robotic hand equipped with four Digit 360 tactile sensors, recording external vision, proprioception, and tactile streams throughout each grasp. With this dataset, we trained end-to-end temporal multimodal models to predict post-lift stability from pre-lift grasp observations and compared sensing modalities and encoding backbones. Experimental results and controlled input ablations show that incorporating touch, and particularly high-resolution, dynamic touch, improves grasp stability prediction. Finally, we deployed the learned predictor as an online stability gate on the real robot, where visuo-tactile model-guided regrasping improved the success rate among executed lifts by 10.5 percentage points over a non-tactile gate. These results show how rich fingertip sensing and expressive temporal models that capture the dynamics of touch can support learned grasping with multi-fingered hands without explicit contact or force modeling, providing a scalable data-driven path from tactile experience toward stable dexterous manipulation. The dataset is publicly available at https://lasr-lab.github.io/dexterous-grasp-stability/."
+        },
+        "W7221797764": {
+          "title": "Slip detection with combined tactile and visual information",
+          "date": "2026-10-14",
+          "url": "https://doi.org/10.1016/j.sna.2026.118596",
+          "abstract": ""
+        },
+        "W7221930810": {
+          "title": "Distributed Micropneumatic Sensors for Soft Robots to Detect Touch and Pose",
+          "date": "2026-10-14",
+          "url": "https://doi.org/10.1002/adrr.70186",
+          "abstract": "Soft robots benefit from their compliant materials, but the potential of safe and reliable operation remains limited without integration of strain and tactile sensors to detect contact, collisions, and robot pose. While humans achieve dexterous grasping through a dense distribution of mechanoreceptors in their hands, soft robotic grippers likewise need touch and pose sensing. Soft grippers often use pneumatic actuators, but integrating electrical or optical sensors to such actuators complicates their fabrication. Recently, we have reported a novel class of stretchable sensors, where the tactile pressure or strain measurement is based on measuring changes in airflow resistance caused by the deformation of a soft microchannel. These sensors are fabricated using identical techniques and materials as soft pneumatic actuators. In this work, we present a three‐fingered soft gripper with 18 distributed micropneumatic sensors. Each finger consists of a pneumatic actuator and six micropneumatic sensors. We demonstrate that multichannel micropneumatic sensing enables reliable detection of finger pose and object contact, supporting object recognition during grasping. Overall, the work provides a solution for integrating touch and pose sensing into soft robots without requiring additional fabrication methods or materials beyond those used for pneumatic actuators."
+        }
+      }
+    }
+  }
+}
