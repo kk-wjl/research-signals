@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Find researchers to meet, with evidence and a concrete conversation starter.">
   <title>Research Signals — Collaborator Explorer</title>
-  <link rel="stylesheet" href="style.css?v=recommendation-batches">
-  <script defer src="app.js?v=recommendation-batches"></script>
+  <link rel="stylesheet" href="style.css?v=research-copy">
+  <script defer src="app.js?v=research-copy"></script>
 </head>
 <body>
   <header class="site-header">
@@ -18,8 +18,8 @@
   <main class="container">
     <section class="intro" aria-labelledby="intro-title">
       <p class="eyebrow">Research networking</p>
-      <h1 id="intro-title">Find your research peers.</h1>
-      <p class="intro-text">Find researchers by topic and see where your work overlaps.</p>
+      <h1 id="intro-title">Find your research peers!</h1>
+      <p class="intro-text">Find researchers with similar interests and build your network.</p>
     </section>
     <div id="research-view">
       <section class="research-search results" aria-labelledby="search-title">
@@ -77,10 +77,9 @@
           <p id="baseline-source" class="comparison-note" hidden></p>
           <div class="list-heading">
             <h3 id="live-ranking-title" tabindex="-1">People worth meeting</h3>
-            <p id="live-ranking-note"></p>
           </div>
           <div class="recommendation-actions" id="recommendation-actions" hidden>
-            <button type="button" id="replace-people" class="search-retry" aria-controls="live-rankings">Try another 5</button>
+            <button type="button" id="replace-people" class="search-retry" aria-controls="live-rankings">Not a fit? Try another 5</button>
             <span id="batch-status" role="status"></span>
           </div>
           <ol id="live-rankings" class="rankings" aria-labelledby="live-ranking-title"></ol>

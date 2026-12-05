@@ -213,7 +213,6 @@ function renderLiveResults(search, showWeb) {
       : "Publications from " + period.start)].filter(Boolean);
   baselineSource.hidden = applied.length === 0;
   baselineSource.textContent = applied.join(" · ");
-  find("live-ranking-note").textContent = data.topic;
   const retrieval = data.retrieval;
   const source = retrieval?.indexed_at
     ? "Local OpenAlex index · refreshed " + retrieval.indexed_at.slice(0, 10)

@@ -101,9 +101,10 @@ The local model extracts focused research phrases from the current input.
 The app searches [OpenAlex works](https://help.openalex.org/data/works/) live,
 deduplicates candidates, combines BM25 and exact MiniLM rankings, and groups
 works by OpenAlex author ID. Results show five researchers at a time, up to 25
-per search. **Try another 5** replaces the current group with five unseen
-matches when a full group remains. Each card links to a lead work with a supporting excerpt, work type,
-publication date, and source venue. An ORCID link appears when available.
+per search. **Not a fit? Try another 5** replaces the current group with five
+unseen matches when a full group remains. Each card links to a lead work with
+a supporting excerpt, work type, publication date, and source venue. An
+ORCID link appears when available.
 Publication affiliations reflect the evidence paper and may differ from a current role.
 
 School research adds up to 8% to the author relevance score using the share of

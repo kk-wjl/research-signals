@@ -38,7 +38,7 @@ h1 { margin-bottom: 9px; font: 600 clamp(2.65rem, 5.4vw, 4.45rem)/.99 var(--seri
 .intent[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-strong); border-color: #a7ccb0; }
 .results { padding: 23px 24px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); min-width: 0; }
 .query h2 { font: 600 clamp(1.65rem,3vw,2.3rem)/1.1 var(--serif); letter-spacing: -.028em; margin: 0 0 6px; }
-.query-heading p, .metric-header p, .list-heading p { color: var(--muted); font-size: .875rem; margin: 0; }
+.query-heading p, .metric-header p { color: var(--muted); font-size: .875rem; margin: 0; }
 .metric-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 19px 0 7px; }
 .method-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .method { display: grid; align-content: start; text-align: left; gap: 1px; padding: 9px 11px 8px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); cursor: pointer; }
