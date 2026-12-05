@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 
 from fusion import PAPER_TIERS, RRF_OFFSET, TOP_PAPERS_PER_RETRIEVER, fuse_papers
+from runtime_config import HOSTED_DEMO
 
 MODEL_DIR = Path(__file__).resolve().parent / "model"
 
@@ -54,10 +55,10 @@ def load_encoder(model_dir, revision):
     from tokenizers import Tokenizer
 
     tokenizer = Tokenizer.from_file(str(model_dir / "tokenizer.json"))
-    tokenizer.enable_truncation(max_length=256)
+    tokenizer.enable_truncation(max_length=160 if HOSTED_DEMO else 256)
     tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
     options = ort.SessionOptions()
-    options.intra_op_num_threads = 4
+    options.intra_op_num_threads = 1 if HOSTED_DEMO else 4
     session = ort.InferenceSession(str(model_dir / "model.onnx"), sess_options=options, providers=["CPUExecutionProvider"])
     return tokenizer, session, {item.name for item in session.get_inputs()}
 
@@ -68,8 +69,9 @@ def embed(texts, model_dir):
     revision = tuple((model_dir / name).stat().st_mtime_ns for name in ("model.onnx", "tokenizer.json"))
     tokenizer, session, input_names = load_encoder(model_dir, revision)
     batches = []
-    for start in range(0, len(texts), 16):
-        encoded = tokenizer.encode_batch(texts[start : start + 16])
+    batch_size = 8 if HOSTED_DEMO else 16
+    for start in range(0, len(texts), batch_size):
+        encoded = tokenizer.encode_batch(texts[start : start + batch_size])
         mask = np.asarray([item.attention_mask for item in encoded], dtype=np.int64)
         inputs = {
             "input_ids": np.asarray([item.ids for item in encoded], dtype=np.int64),
@@ -83,10 +85,11 @@ def embed(texts, model_dir):
 
 
 def encode(texts):
+    model_dir = MODEL_DIR / "hosted" if HOSTED_DEMO else MODEL_DIR
     for name in ("model.onnx", "tokenizer.json"):
-        if not (MODEL_DIR / name).is_file():
-            raise FileNotFoundError(MODEL_DIR / name)
-    return embed(texts, MODEL_DIR)
+        if not (model_dir / name).is_file():
+            raise FileNotFoundError(model_dir / name)
+    return embed(texts, model_dir)
 
 def rank_authors(papers, scores, limit=5, priorities=None):
     author_papers = defaultdict(list)

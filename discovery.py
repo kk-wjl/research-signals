@@ -1,9 +1,11 @@
 """Turn a networking goal into public searches and evidence-backed introductions."""
 
 import re
+from textwrap import shorten
 from urllib.error import URLError
 
 from research_qa import InvalidModelAnswer, model_completion, parse_model_json, terms
+from runtime_config import HOSTED_DEMO
 
 PLAN_PROMPT = """
 Build a literature search from the supplied research goal. Return JSON only with
@@ -58,7 +60,44 @@ class SearchPlannerUnavailable(RuntimeError):
     """The local model could not be reached to plan the search."""
 
 
+CONTACT = re.compile(r"https?://\S+|www\.\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.I)
+SUBJECT = re.compile(
+    r"\b(?:researchers?|people|someone|students?|professors?|scientists?|engineers?|historians?)\s+"
+    r"(?:(?P<relative>who)\s+|(?:working|focused)\s+on\s+|(?:studying|researching|investigating|using)\s+)"
+    r"(?P<topic>.+)", re.I,
+)
+PROJECT = re.compile(
+    r"\b(?:my (?:project|research|work) (?:is (?:about|on)|focuses on)|"
+    r"i (?:work on|study|research|am (?:working on|studying)))\s+(?P<topic>.+)", re.I,
+)
+OUTREACH = re.compile(r"\s+(?:(?:and|so i can|to)\s+(?:ask|discuss|learn|contact|connect)\b|"
+                      r"about (?:a|an|potential)\s+(?:collaboration|internship|job)\b)", re.I)
+LEADING_ACTION = re.compile(
+    r"^(?:(?:build|design|develop|evaluate|study|use|investigate|research|test|work on|focus on)"
+    r"\s+(?:and\s+)?)+", re.I,
+)
+
+
+def keyword_plan(goal):
+    """Extract a research phrase without sending the full goal to a text model."""
+    text = " ".join(CONTACT.sub(" ", goal).split())
+    sentences = re.split(r"(?<=[.!?])\s+(?=(?:i|my|we|find|meet)\b)|[。！？;；]", text, flags=re.I)
+    match = next((found for pattern in (SUBJECT, PROJECT) for sentence in sentences
+                  if (found := pattern.search(sentence))), None)
+    phrase = OUTREACH.split(match["topic"] if match else sentences[0], maxsplit=1)[0].strip(" .,!?:")
+    if match and match.groupdict().get("relative"):
+        phrase = LEADING_ACTION.sub("", phrase)
+    topic = shorten(phrase, width=100, placeholder="").rstrip(" ,")
+    if len(topic) < 2 or not any(character.isalpha() for character in topic):
+        raise InvalidModelAnswer("Expected scholarly search terms.")
+    short = re.split(r",|\s+(?:for|with|using|especially)\s+", topic, maxsplit=1, flags=re.I)[0].strip()
+    alternative = short if short != topic and len(short.split()) >= 2 else ""
+    return topic, "", alternative
+
+
 def plan_search(goal, discipline=None):
+    if HOSTED_DEMO:
+        return keyword_plan(goal)
     try:
         plan = parse_model_json(model_completion(PLAN_PROMPT, {"goal": goal, "discipline": discipline}, max_tokens=220))
     except (URLError, TimeoutError) as error:

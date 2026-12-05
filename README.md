@@ -199,3 +199,16 @@ citation refers to a retrieved paper and that the quoted span occurs in its
 title or abstract. Users can inspect the quote to check whether it supports
 the answer. The model reports insufficient evidence when the papers cannot
 answer the question.
+
+## Deploy on Render
+
+Connect this repository in a [Render Blueprint](https://render.com/docs/blueprint-spec)
+to create the Free web service in the included configuration. The build downloads
+a pinned quantized MiniLM model. The hosted demo searches live OpenAlex, runs
+BM25 and MiniLM ranking on CPU, and uses keyword-based query planning. Follow-up
+questions return related publication excerpts with citations.
+
+The research phrases reach OpenAlex. The hosted demo can start with anonymous
+OpenAlex access and accepts an optional server-side `OPENALEX_API_KEY` for more
+capacity. The health check is `/health`. A free instance can take about a minute
+to wake after a period of inactivity.

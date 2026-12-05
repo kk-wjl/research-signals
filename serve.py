@@ -1,4 +1,4 @@
-"""Serve the local demo and query OpenAlex for new research intents."""
+"""Serve the demo and query OpenAlex for new research intents."""
 import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+from threading import BoundedSemaphore
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
@@ -20,6 +21,7 @@ from discovery import SearchPlannerUnavailable, card_text
 from fetch import abstract_text
 from official_web import search_sites
 from research_qa import InvalidModelAnswer, answer_question, select_evidence
+from runtime_config import HOSTED_DEMO
 from researcher_diversity import balance_school_batches, diversify_researchers
 from researcher_roles import ORCID_CHECK_LIMIT, ORCID_URL, ROLE_NAMES, doctoral_orcid_shortlist, filter_roles
 from robotics_discovery import robotics_website_shortlist
@@ -560,6 +562,7 @@ def lookup_profile(name, author_id, project, today, bucket, work_id=""):
 
 class Handler(SimpleHTTPRequestHandler):
     robotics_backend = None
+    api_slot = BoundedSemaphore(1)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
@@ -578,12 +581,26 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(503, {"error": "OpenAlex access is temporarily limited. Try again later."})
         return self.send_json(502, {"error": "OpenAlex is unavailable right now. Try again shortly."})
 
+    def run_api(self, action, data):
+        if not HOSTED_DEMO:
+            return action(data)
+        if not self.api_slot.acquire(blocking=False):
+            return self.send_json(429, {"error": "Another search is running. Try again in a few seconds."})
+        try:
+            return action(data)
+        finally:
+            self.api_slot.release()
+
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path != "/api/research":
-            return super().do_GET()
+        if url.path == "/health":
+            return self.send_json(200, {"status": "ok"})
+        if url.path == "/api/research":
+            return self.run_api(self.send_publication_search, url.query)
+        return super().do_GET()
 
-        params = parse_qs(url.query)
+    def send_publication_search(self, query_string):
+        params = parse_qs(query_string)
         query = " ".join(params.get("q", [""])[0].split())
         domain = params.get("domain", ["all"])[0]
         if not 2 <= len(query) <= 200 or domain not in DOMAINS:
@@ -596,7 +613,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in ("/api/research/discover", "/api/research/ask", "/api/research/profile"):
+        handlers = {
+            "/api/research/discover": self.send_discovery,
+            "/api/research/ask": self.send_research_answer,
+            "/api/research/profile": self.send_author_profile,
+        }
+        if path not in handlers:
             return self.send_json(404, {"error": "Endpoint not found."})
         if self.headers.get_content_type() != "application/json":
             return self.send_json(415, {"error": "Send the question as JSON."})
@@ -607,11 +629,7 @@ class Handler(SimpleHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
         except (ValueError, TypeError):
             return self.send_json(400, {"error": "Send a valid JSON request."})
-        if path == "/api/research/discover":
-            return self.send_discovery(data)
-        if path == "/api/research/profile":
-            return self.send_author_profile(data)
-        return self.send_research_answer(data)
+        return self.run_api(handlers[path], data)
 
     def send_author_profile(self, data):
         if not isinstance(data, dict):
@@ -705,13 +723,18 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8770)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=os.environ.get("PORT", "8770"))
     parser.add_argument("--robotics-backend", choices=("hnsw", "exact"),
                         help="Enable the opt-in tactile robotics index for unfiltered robotics searches.")
     args = parser.parse_args()
     Handler.robotics_backend = args.robotics_backend
-    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
-        print(f"Research Signals: http://127.0.0.1:{server.server_port}/", flush=True)
+    if HOSTED_DEMO:
+        from compare import encode
+
+        encode(["research collaborators"])
+    with ThreadingHTTPServer((args.host, args.port), Handler) as server:
+        print(f"Research Signals: http://{args.host}:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

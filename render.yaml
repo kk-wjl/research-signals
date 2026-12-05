@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: research-signals
+    runtime: python
+    plan: free
+    buildCommand: sh scripts/render-build.sh
+    startCommand: python serve.py --host 0.0.0.0
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: RESEARCH_SIGNALS_HOSTED
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"

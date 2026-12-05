@@ -2,9 +2,11 @@
 
 import json
 import re
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from fetch import abstract_text
+from runtime_config import HOSTED_DEMO
 
 MODEL_URL = "http://127.0.0.1:8771/v1/chat/completions"
 MODEL_NAME = "mlx-community/Qwen3-4B-Instruct-2507-4bit"
@@ -116,6 +118,8 @@ def validated_answer(content, sources):
 
 
 def model_completion(instructions, payload, max_tokens):
+    if HOSTED_DEMO:
+        raise URLError("The local generation model is disabled in the hosted demo.")
     request = Request(MODEL_URL, data=json.dumps({
         "model": MODEL_NAME,
         "messages": [
@@ -135,7 +139,25 @@ def model_completion(instructions, payload, max_tokens):
     return content
 
 
+def publication_passage(question, sources):
+    """Return an attributed excerpt as related evidence, without asserting an answer."""
+    question_terms = terms(question) - {"research", "studies", "study", "used", "test", "tested", "results"}
+    passages = [(len(terms(passage) & question_terms), publication, passage)
+                for publication in sources
+                for passage in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", publication["abstract"])
+                if 4 <= len(passage.split()) <= 65]
+    score, publication, passage = max(passages, key=lambda match: match[0], default=(0, None, ""))
+    if score < 2:
+        return {"status": "insufficient", "message": INSUFFICIENT, "claims": []}
+    claim = verify_claim({
+        "source": publication["id"], "text": f"“{passage.strip()}”", "quote": passage,
+    }, {publication["id"]: publication})
+    return {"status": "partial", "message": "Related publication evidence.", "claims": [claim]}
+
+
 def answer_question(question, author, sources):
+    if HOSTED_DEMO:
+        return publication_passage(question, sources)
     if not sources:
         return {"status": "insufficient", "message": INSUFFICIENT, "claims": []}
     content = model_completion(INSTRUCTIONS, {
