@@ -577,8 +577,22 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def openalex_error(self, error):
-        if isinstance(error, HTTPError) and error.code in (401, 403, 429):
-            return self.send_json(503, {"error": "OpenAlex access is temporarily limited. Try again later."})
+        if isinstance(error, HTTPError):
+            content_type = error.headers.get_content_type()
+            reason = "unspecified"
+            with error:
+                if content_type == "application/json":
+                    try:
+                        details = json.loads(error.read(4096))
+                    except (OSError, ValueError):
+                        details = {}
+                    if isinstance(details, dict):
+                        code = details.get("reason") or details.get("code")
+                        if isinstance(code, str) and re.fullmatch(r"[a-z0-9_]{1,48}", code):
+                            reason = code
+            self.log_message("OpenAlex returned HTTP %s (%s; %s)", error.code, reason, content_type)
+            if error.code in (401, 403, 429):
+                return self.send_json(503, {"error": "OpenAlex access is temporarily limited. Try again later."})
         return self.send_json(502, {"error": "OpenAlex is unavailable right now. Try again shortly."})
 
     def run_api(self, action, data):
