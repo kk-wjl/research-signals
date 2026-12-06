@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Find researchers to meet, with evidence and a concrete conversation starter.">
   <title>Research Signals — Collaborator Explorer</title>
-  <link rel="stylesheet" href="style.css?v=hero-spacing">
-  <script defer src="app.js?v=blank-search"></script>
+  <link rel="stylesheet" href="style.css?v=search-feedback">
+  <script defer src="app.js?v=search-feedback"></script>
 </head>
 <body>
   <header class="site-header">
@@ -101,10 +101,24 @@
             <span id="batch-status" role="status"></span>
           </div>
           <ol id="live-rankings" class="rankings" aria-labelledby="live-ranking-title"></ol>
-          <details class="evaluation">
-            <summary>How this search worked</summary>
-            <p id="discovery-queries"></p>
-            <p id="website-coverage" hidden></p>
+          <details class="search-rating" id="search-rating">
+            <summary>Rate this search</summary>
+            <form id="feedback-form">
+              <fieldset class="feedback-stars">
+                <legend class="visually-hidden">Choose a rating from 1 to 5 stars</legend>
+                <label class="feedback-star"><input class="visually-hidden" type="radio" name="rating" value="1" aria-label="1 star" required><span aria-hidden="true">☆</span></label>
+                <label class="feedback-star"><input class="visually-hidden" type="radio" name="rating" value="2" aria-label="2 stars"><span aria-hidden="true">☆</span></label>
+                <label class="feedback-star"><input class="visually-hidden" type="radio" name="rating" value="3" aria-label="3 stars"><span aria-hidden="true">☆</span></label>
+                <label class="feedback-star"><input class="visually-hidden" type="radio" name="rating" value="4" aria-label="4 stars"><span aria-hidden="true">☆</span></label>
+                <label class="feedback-star"><input class="visually-hidden" type="radio" name="rating" value="5" aria-label="5 stars"><span aria-hidden="true">☆</span></label>
+              </fieldset>
+              <div id="feedback-fields" class="feedback-fields" hidden>
+                <label for="feedback-comment">More feedback <span>(optional)</span></label>
+                <textarea id="feedback-comment" rows="3" maxlength="600" placeholder="What could improve these results?"></textarea>
+                <button type="submit" class="search-submit">Submit feedback</button>
+              </div>
+            </form>
+            <p id="feedback-status" class="feedback-status" role="status"></p>
           </details>
         </div>
       </div>

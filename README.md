@@ -107,6 +107,11 @@ a supporting excerpt, work type, publication date, and source venue. An
 ORCID link appears when available.
 Publication affiliations reflect the evidence paper and may differ from a current role.
 
+**Rate this search** accepts one to five stars and an optional comment. Each
+submission creates a `search_feedback` event in the service log with a feedback
+ID, rating, comment and UTC time. On Render, filter the service logs for that
+event name. The workspace's [log retention period](https://render.com/docs/logging#retention-period) applies.
+
 School research adds up to 8% to the author relevance score using the share of
 OpenAlex works in the top citation decile within the search subfield. The
 optional **Your education experience** accepts bachelor's, master's, and PhD
@@ -166,8 +171,8 @@ index together, and reuses matching embeddings when refreshed. The app reads
 precomputed paper vectors and applies the current six-month date window again
 on every new search. It searches BM25 and MiniLM, fuses their paper ranks, and
 prefers task evidence over reviews. The author cards link to distinct lead
-papers when enough are available. **How this search worked** shows the index
-refresh date, eligible work count and chosen vector backend. Run the build again
+papers when enough are available. The API reports the index refresh date,
+eligible work count and chosen vector backend. Run the build again
 to pull newer publications. If there is no matching index or its date range is
 empty, the app retrieves a small live OpenAlex candidate set and uses exact cosine.
 Coauthorship does not verify a person's individual contribution or current role.

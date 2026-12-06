@@ -220,58 +220,7 @@ function renderLiveResults(search, showWeb) {
       : "Publications from " + period.start)].filter(Boolean);
   baselineSource.hidden = applied.length === 0;
   baselineSource.textContent = applied.join(" · ");
-  const retrieval = data.retrieval;
-  const indexRefresh = retrieval?.indexed_at ? "Index refreshed " + retrieval.indexed_at.slice(0, 10) + " · " : "";
-  const backend = retrieval?.backend === "hnsw" ? "Faiss HNSW" : "exact CPU KNN";
-  find("discovery-queries").textContent = indexRefresh + data.papers_checked
-    + " works checked · BM25 + MiniLM (" + backend + ") · Paper evidence, institution, and diversity re-ranking · "
-    + data.queries.join(" · ");
   find("live-results").hidden = false;
-  const webCoverage = find("website-coverage");
-  const checks = data.role_checks;
-  const coverage = [];
-  if (data.web?.pages_checked) coverage.push(data.web.pages_checked + " official pages checked");
-  if (checks) {
-    if (checks.authors !== undefined) {
-      coverage.push(checks.authors + " authors identified · " + checks.linked_orcid + " with linked ORCID");
-    }
-    coverage.push(checks.checked + " ORCID profiles checked for role evidence");
-    if (checks.unavailable) coverage.push(checks.unavailable + " profiles could not be fully checked");
-    if (checks.directory_pages_checked || checks.directory_pages_unavailable) {
-      coverage.push(checks.directory_pages_checked + " registered directories checked");
-      if (checks.directory_pages_unavailable) {
-        coverage.push(checks.directory_pages_unavailable + " directories unavailable");
-      }
-    }
-    if (checks.auto_pages_checked) {
-      coverage.push(checks.auto_pages_checked + " public pages across " + checks.auto_schools_checked
-        + " university sites searched automatically");
-    }
-    if (checks.auto_sites_unavailable) coverage.push("University site discovery temporarily unavailable");
-    if (checks.verified !== undefined) coverage.push(checks.verified + " distinct doctoral matches verified");
-  }
-  const schoolRecall = data.school_recall;
-  if (schoolRecall?.schools.length) {
-    coverage.push(schoolRecall.schools.join(", ") + " · " + schoolRecall.papers_checked + " works checked · "
-      + schoolRecall.added + " additional PhD matches");
-    if (schoolRecall.unavailable_queries) coverage.push("Some school queries were unavailable");
-    if (schoolRecall.official_sites_unavailable) coverage.push("School website discovery temporarily unavailable");
-  }
-  if (data.wider_recall) {
-    const wider = data.wider_recall;
-    coverage.push(wider.papers_checked + " works checked in broader search · "
-      + wider.added + " additional PhD matches");
-    if (wider.unavailable_queries) coverage.push("Some broader queries were unavailable");
-  }
-  if (data.historical_recall) {
-    const alumni = data.historical_recall;
-    coverage.push("History at " + alumni.schools.join(", ") + " · " + alumni.cohort + " school-history records"
-      + " · " + alumni.recent_papers + " relevant papers · " + alumni.historical_matches
-      + " earlier affiliations confirmed · " + alumni.added + " additional matches");
-    if (alumni.unavailable_queries) coverage.push("Some history queries were unavailable");
-  }
-  webCoverage.textContent = coverage.join(" · ");
-  webCoverage.hidden = !coverage.length;
   find("search-status").textContent = rows.length
     ? rows.length + (rows.length === 1 ? " recommendation" : " recommendations")
     : data.lead_only && data.papers_checked ? "No first- or co-first-author matches for these filters."
@@ -440,12 +389,83 @@ function showEducationMatches(education) {
   find("education-status").textContent = [matching, advice].filter(Boolean).join(". ");
 }
 
+function initSearchRating() {
+  const panel = find("search-rating");
+  const form = find("feedback-form");
+  const stars = form.querySelector("fieldset");
+  const options = stars.querySelectorAll("input");
+  const fields = find("feedback-fields");
+  const comment = find("feedback-comment");
+  const submit = form.querySelector("button");
+  const status = find("feedback-status");
+  const thankYou = "Thanks for your feedback!";
+  let activeSearch;
+
+  function updateStars() {
+    const rating = Number(form.elements.rating.value);
+    for (const option of options) {
+      option.nextElementSibling.textContent = Number(option.value) <= rating ? "★" : "☆";
+    }
+    fields.hidden = !rating;
+  }
+
+  function setSubmitting(submitting) {
+    stars.disabled = submitting;
+    comment.readOnly = submitting;
+    submit.disabled = submitting;
+  }
+
+  function setStatus(message, error = false) {
+    status.classList.toggle("notice", error);
+    status.textContent = message;
+  }
+
+  stars.addEventListener("change", updateStars);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const search = activeSearch;
+    const feedback = search?.feedback;
+    const rating = Number(form.elements.rating.value);
+    if (!feedback?.id || feedback.submitted || !rating || submit.disabled) return;
+    setSubmitting(true);
+    setStatus("Sending feedback…");
+    try {
+      const response = await fetch("/api/research/feedback", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({feedback_id: feedback.id, rating, comment: comment.value.trim()})
+      });
+      if (!response.ok || (await response.json()).status !== "received") throw new Error("Feedback was not received.");
+      if (activeSearch !== search) return;
+      feedback.submitted = true;
+      rememberSearch(search);
+      form.hidden = true;
+      setStatus(thankYou);
+    } catch {
+      if (activeSearch === search) setStatus("Couldn’t send feedback. Try again.", true);
+    } finally {
+      if (activeSearch === search) setSubmitting(false);
+    }
+  });
+
+  return search => {
+    activeSearch = search;
+    panel.open = false;
+    form.reset();
+    setSubmitting(false);
+    updateStars();
+    form.hidden = Boolean(search.feedback?.submitted);
+    setStatus(form.hidden ? thankYou : "");
+  };
+}
+
 function initResultsSection(restoreSearch, goalInput) {
   const section = find("results-view");
   const status = find("search-status");
   const summary = find("submitted-goal");
   const spinner = find("search-spinner");
   const retry = find("retry-search");
+  const resetRating = initSearchRating();
   let currentSearch;
   let activeRequest;
   let lastDiscovery;
@@ -487,6 +507,7 @@ function initResultsSection(restoreSearch, goalInput) {
     activeRequest = controller;
     currentSearch = search;
     const {request, selection, broader} = search;
+    resetRating(search);
     rememberSearch(search);
     lastDiscovery = null;
     retry.hidden = true;
@@ -511,6 +532,10 @@ function initResultsSection(restoreSearch, goalInput) {
       const data = await response.json();
       if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(data.error || "Search failed. Try again shortly.");
+      if (!search.feedback?.id) {
+        search.feedback = {id: data.feedback_id};
+        rememberSearch(search);
+      }
       lastDiscovery = {data, goal: request.goal, signal: controller.signal, profiles: new Map(), batch: 0};
       showEducationMatches(data.education);
       renderLiveResults(lastDiscovery, Boolean(data.web?.people.length));

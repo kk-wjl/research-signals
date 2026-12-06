@@ -1,6 +1,6 @@
 """Serve the demo and query OpenAlex for new research intents."""
 import argparse
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from functools import lru_cache
@@ -9,11 +9,12 @@ import json
 import os
 from pathlib import Path
 import re
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Lock
 from time import monotonic, sleep
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from uuid import uuid4
 
 from academic_directories import check_academic_sites, check_directories, linked_doctorate_completion, normalized
 from alumni_recall import HISTORY_CHECK_LIMIT, confirm_earlier_schools, historical_author_hints, historical_research_works
@@ -687,6 +688,8 @@ def lookup_profile(name, author_id, project, today, bucket, work_id=""):
 class Handler(SimpleHTTPRequestHandler):
     robotics_backend = None
     api_slot = BoundedSemaphore(1)
+    feedback_lock = Lock()
+    received_feedback = deque(maxlen=1024)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
@@ -755,6 +758,7 @@ class Handler(SimpleHTTPRequestHandler):
             "/api/research/discover": self.send_discovery,
             "/api/research/ask": self.send_research_answer,
             "/api/research/profile": self.send_author_profile,
+            "/api/research/feedback": self.send_search_feedback,
         }
         if path not in handlers:
             return self.send_json(404, {"error": "Endpoint not found."})
@@ -767,7 +771,33 @@ class Handler(SimpleHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
         except (ValueError, TypeError):
             return self.send_json(400, {"error": "Send a valid JSON request."})
+        if path == "/api/research/feedback":
+            return self.send_search_feedback(data)
         return self.run_api(handlers[path], data)
+
+    def send_search_feedback(self, data):
+        if not isinstance(data, dict):
+            return self.send_json(400, {"error": "Choose a rating from 1 to 5 stars."})
+        identifier, rating, comment = data.get("feedback_id"), data.get("rating"), data.get("comment", "")
+        if (not isinstance(identifier, str) or not re.fullmatch(r"[0-9a-f]{32}", identifier)
+                or type(rating) is not int or not 1 <= rating <= 5 or not isinstance(comment, str) or len(comment) > 600):
+            return self.send_json(400, {"error": "Choose a rating from 1 to 5 stars and enter up to 600 characters."})
+
+        with self.feedback_lock:
+            if identifier not in self.received_feedback:
+                entry = {
+                    "event": "search_feedback",
+                    "feedback_id": identifier,
+                    "rating": rating,
+                    "comment": comment.strip(),
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+                try:
+                    print(json.dumps(entry), flush=True)
+                except OSError:
+                    return self.send_json(503, {"error": "Couldn’t save feedback. Try again shortly."})
+                self.received_feedback.append(identifier)
+        return self.send_json(200, {"status": "received"})
 
     def send_author_profile(self, data):
         if not isinstance(data, dict):
@@ -824,7 +854,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.openalex_error(error)
         except (ImportError, FileNotFoundError):
             return self.send_json(503, {"error": "Local embedding is unavailable. Install requirements.txt and the MiniLM model files."})
-        return self.send_json(200, result)
+        return self.send_json(200, {**result, "feedback_id": uuid4().hex})
 
     def send_research_answer(self, data):
         try:
