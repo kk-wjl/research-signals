@@ -134,7 +134,7 @@ def check_directories(people, today, cache_bucket):
                 if key in names and keys[key] == 1:
                     matches.setdefault(person["profile_url"], {
                         "title": "PhD student", "organization": directory.institution,
-                        "url": url, "source": directory.source,
+                        "institution_id": directory.institution_id, "url": url, "source": directory.source,
                     })
     return matches, {"directory_pages_checked": checked, "directory_pages_unavailable": len(sources) - checked}
 
@@ -243,7 +243,7 @@ def check_academic_sites(openalex_json, people, topic, today, cache_bucket):
             lambda page: doctoral_names(page, by_name.keys(), today),
         )
         return {by_name[name]: {"title": "PhD student", "organization": school["display_name"],
-                                "organization_country": school.get("country_code"),
+                                "institution_id": identifier, "organization_country": school.get("country_code"),
                                 "url": url, "source": "University website"}
                 for name, url in matches.items()}, visited
 

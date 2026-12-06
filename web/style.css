@@ -163,6 +163,8 @@ h1, h2, h3, p { margin-top: 0; }
 .filter-grid label { min-width: 0; display: grid; gap: 4px; color: var(--muted); font-size: .8rem; font-weight: 650; }
 .filter-grid select, .filter-grid input { width: 100%; min-width: 0; min-height: 40px; border: 1px solid #a8bcb0; border-radius: 7px; padding: 0 9px; background: var(--surface); color: var(--ink); font: 400 .875rem var(--sans); }
 .filter-grid select:focus-visible, .filter-grid input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.authorship-filter { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .875rem; cursor: pointer; }
+.authorship-filter input { margin: 0; accent-color: var(--accent); }
 .filter-status { margin: 8px 0 0; min-height: 1em; color: var(--muted); font-size: .78rem; }
 .filter-status:empty { display: none; }
 .education-experience { border: 0; padding: 0; min-width: 0; margin: 14px 0 0; }

@@ -6,6 +6,7 @@ from urllib.error import URLError
 
 from academic_directories import normalized
 from fetch import abstract_text
+from paper_authorship import author_role, confirmed_cofirst
 from profile_sources import bio_details, homepage, official_profiles
 from research_qa import InvalidModelAnswer, model_completion, parse_model_json, terms
 from researcher_roles import ORCID_URL
@@ -218,7 +219,12 @@ def build_profile(openalex_json, publication, author, project, today, bucket, wo
     if anchor:
         selected = [anchor, *(work for work in selected if work["id"] != anchor["id"])][:3]
         recent = recent and today.year - 1 <= (anchor.get("publication_year") or 0) <= today.year
-    papers = [publication(work) for work in selected]
+    verified = confirmed_cofirst(selected, bucket)
+    papers = []
+    for work in selected:
+        authorship = next(row for row in work["authorships"] if (row.get("author") or {}).get("id") == author["id"])
+        proof = verified.get(work["id"], {}).get(author["id"])
+        papers.append({**publication(work), **author_role(authorship, proof)})
     sources = [{"id": index, **paper, "abstract": abstract_text(work.get("abstract_inverted_index"))[:2200]}
                for index, (work, paper) in enumerate(zip(selected, papers), 1)]
     with ThreadPoolExecutor(max_workers=2) as pool:

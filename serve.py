@@ -16,10 +16,12 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 from academic_directories import check_academic_sites, check_directories, linked_doctorate_completion, normalized
+from alumni_recall import HISTORY_CHECK_LIMIT, confirm_earlier_schools, historical_author_hints, historical_research_works
 from author_profile import AUTHOR_FIELDS, build_profile, find_author
 from discovery import SearchPlannerUnavailable, card_text
 from fetch import abstract_text
 from official_web import search_sites
+from paper_authorship import LEAD_ROLES, author_role, confirmed_cofirst
 from research_qa import InvalidModelAnswer, answer_question, select_evidence
 from runtime_config import HOSTED_DEMO
 from researcher_diversity import balance_school_batches, diversify_researchers
@@ -28,7 +30,7 @@ from robotics_discovery import robotics_website_shortlist
 from robotics_search import fetch_candidates, rank_candidates, robotics_intent, six_months_before
 from robotics_vectors import HNSW_SEARCH, load_library
 from school_ranking import rank_with_schools, resolve_school, school_choice, school_for_role, school_name, unambiguous_institutions
-from school_recall import SCHOOL_ORCID_LIMIT, find_school_works, find_wider_works
+from school_recall import SCHOOL_ORCID_LIMIT, WIDER_SIMILARITY_FLOOR, find_school_works, find_wider_works, school_search_queries
 from scholarly_search import PERIOD_MONTHS, rank_works, search_publications
 from taxonomy import catalog, country_codes, regions, scope_labels
 
@@ -114,7 +116,10 @@ def rank_researchers(works, limit=AUTHOR_LIMIT, per_paper=2, countries=(), requi
             if countries and observed not in countries:
                 continue
             captured.add(author_id)
-            evidence_by_author[author_id].append((rank, work_id, paper, name, affiliation.get("display_name"), orcid, observed))
+            authored_paper = {**paper, **author_role(item)}
+            evidence_by_author[author_id].append(
+                (rank, work_id, authored_paper, name, affiliation.get("display_name"), orcid, observed)
+            )
             if include_school_signals:
                 for institution in institutions:
                     if school := school_choice(institution):
@@ -134,7 +139,7 @@ def rank_researchers(works, limit=AUTHOR_LIMIT, per_paper=2, countries=(), requi
         author_id, evidence = item
         best, *others = evidence[:3]
         score = 1 / best[0] + 0.15 * sum(1 / row[0] for row in others)
-        return -score, best[0], author_id
+        return -score, best[0], best[2]["author_role"] != "first", author_id
 
     recommendations, displayed = [], Counter()
     for author_id, evidence in sorted(evidence_by_author.items(), key=ordering):
@@ -151,6 +156,7 @@ def rank_researchers(works, limit=AUTHOR_LIMIT, per_paper=2, countries=(), requi
             **({"institution_ids": sorted(institutions_by_author[author_id])} if include_institutions else {}),
             **({"affiliation_labels": sorted(affiliation_labels_by_author[author_id])} if include_institutions else {}),
             **({"_relevance": -ordering((author_id, evidence))[0],
+                "_paper_evidence": [(row[2], row[4], row[6]) for row in evidence],
                 "_school_papers": school_papers_by_author[author_id]} if include_school_signals else {}),
             "papers": [row[2] for row in evidence[:2]],
         })
@@ -251,8 +257,36 @@ def robotics_people(works):
     return candidates
 
 
-def choose_researchers(ranked, candidates, schools, today, bucket, limit, queries, reuse_lead=False):
-    people = [{**candidate, "id": openalex_id(candidate["profile_url"], "A")} for candidate in candidates]
+def choose_author_papers(candidates, works_by_id, bucket, lead_only):
+    relevant = {paper["work_id"] for person in candidates for paper, _, _ in person["_paper_evidence"]}
+    verified = confirmed_cofirst((work for identifier, work in works_by_id.items() if identifier in relevant), bucket)
+    people = []
+    for candidate in candidates:
+        author_url = candidate["profile_url"]
+        evidence = []
+        for paper, affiliation, country in candidate["_paper_evidence"]:
+            proof = verified.get(works_by_id[paper["work_id"]]["id"], {}).get(author_url)
+            evidence.append(({**paper, **author_role({}, proof)} if proof else paper, affiliation, country))
+        primary, affiliation, country = next(
+            (row for row in evidence if row[0]["author_role"] in LEAD_ROLES), evidence[0],
+        )
+        if lead_only and primary["author_role"] not in LEAD_ROLES:
+            continue
+        related = next((paper for paper, _, _ in evidence if paper["url"] != primary["url"]), None)
+        person = {**candidate, "id": openalex_id(author_url, "A"), "affiliation_on_lead_work": affiliation,
+                  "papers": [primary, related] if related else [primary]}
+        person.pop("_paper_evidence")
+        if country:
+            person["affiliation_country"] = country
+        else:
+            person.pop("affiliation_country", None)
+        people.append(person)
+    return people[:SCHOOL_RANKING_POOL] if lead_only else people
+
+
+def choose_researchers(ranked, candidates, schools, today, bucket, limit, queries, reuse_lead=False, lead_only=False):
+    works_by_id = {openalex_id(work["id"], "W"): work for work in ranked}
+    people = choose_author_papers(candidates, works_by_id, bucket, lead_only)
     people = rank_with_schools(openalex_json, people, ranked, schools, today, bucket)
     unique, remaining, seen, seen_orcids = [], [], set(), set()
     for person in people:
@@ -263,7 +297,6 @@ def choose_researchers(ranked, candidates, schools, today, bucket, limit, querie
         lead = person["papers"][0]["work_id"]
         (remaining if lead in seen else unique).append(person)
         seen.add(lead)
-    works_by_id = {openalex_id(work["id"], "W"): work for work in ranked}
     preferred = {school_name(school["name"]) for school in schools}
     people = diversify_researchers(unique, works_by_id, queries, AUTHOR_LIMIT, len(unique) if preferred else limit)
     if reuse_lead:
@@ -275,7 +308,7 @@ def choose_researchers(ranked, candidates, schools, today, bucket, limit, querie
     return people
 
 
-def discover_robotics(goal, intent, cache_bucket, backend, education=(), limit=AUTHOR_LIMIT):
+def discover_robotics(goal, intent, cache_bucket, backend, education=(), limit=AUTHOR_LIMIT, lead_only=False):
     today = date.today()
     start = six_months_before(today)
     library = load_library()
@@ -290,9 +323,11 @@ def discover_robotics(goal, intent, cache_bucket, backend, education=(), limit=A
         ranked = rank_candidates(works, intent)["hybrid"]
         papers_checked = len(works)
         retrieval = {"backend": "exact"}
-    _, shortlist = rank_researchers(ranked, limit=SCHOOL_RANKING_POOL, per_paper=2, include_school_signals=True)
+    _, shortlist = rank_researchers(ranked, limit=None if lead_only else SCHOOL_RANKING_POOL,
+                                    per_paper=None if lead_only else 2, include_school_signals=True)
     schools, education_status = education_preferences(education, cache_bucket)
-    candidates = choose_researchers(ranked, shortlist, schools, today, cache_bucket, limit, (intent.rank_text,))
+    candidates = choose_researchers(ranked, shortlist, schools, today, cache_bucket, limit, (intent.rank_text,),
+                                    reuse_lead=lead_only, lead_only=lead_only)
     for person in candidates:
         person["recent"] = person["papers"][0]
     pages, web_scope, web_people = [], False, []
@@ -312,6 +347,7 @@ def discover_robotics(goal, intent, cache_bucket, backend, education=(), limit=A
         "publication_window": {"start": start.isoformat(), "end": today.isoformat()},
         "tasks": list(intent.tasks),
         "education": education_status,
+        "lead_only": lead_only,
         "people": card_text(goal, candidates, intent.topic, focus, generate_questions=limit == AUTHOR_LIMIT),
         "web": {
             "in_scope": web_scope,
@@ -322,10 +358,12 @@ def discover_robotics(goal, intent, cache_bucket, backend, education=(), limit=A
     }
 
 
-def phd_candidates(ranked, countries, today, cache_bucket, orcid_shortlist, topic, school_ids=()):
+def phd_candidates(ranked, countries, today, cache_bucket, orcid_shortlist, topic, school_ids=(), author_urls=()):
     _, people = rank_researchers(ranked, limit=None, per_paper=None,
                                  countries=countries, include_institutions=True, include_school_signals=True,
                                  school_ids=school_ids)
+    if author_urls:
+        people = [person for person in people if person["profile_url"] in author_urls]
     with ThreadPoolExecutor(max_workers=2) as pool:
         directory_lookup = pool.submit(check_directories, people, today, cache_bucket)
         orcid_lookup = pool.submit(filter_roles, orcid_shortlist, "phd", today, ORCID_CHECK_LIMIT,
@@ -455,10 +493,18 @@ def broader_phd_candidates(schools, context, people, scope, work_type, today, bu
 
 def combine_phd_candidates(ranked, people, school_works, school_people, schools, queries, countries):
     by_author = {person["profile_url"]: person for person in people}
-    new = {person["profile_url"]: person for person in school_people if person["profile_url"] not in by_author}
+    new = {}
+    for person in school_people:
+        identifier = person["profile_url"]
+        if identifier not in by_author:
+            new[identifier] = person
+        elif person.get("past_schools"):
+            by_author[identifier] = {**by_author[identifier], **{
+                field: person[field] for field in ("past_schools", "role_evidence") if field in person
+            }}
     if not new:
-        return ranked, people, 0
-    related = {paper["work_id"] for person in new.values() for paper in person["papers"]}
+        return ranked, list(by_author.values()), 0
+    related = {paper["work_id"] for person in new.values() for paper, _, _ in person["_paper_evidence"]}
     works = {work["id"]: work for work in ranked}
     for work in school_works:
         if openalex_id(work["id"], "W") in related:
@@ -473,7 +519,9 @@ def combine_phd_candidates(ranked, people, school_works, school_people, schools,
         if identifier not in by_author:
             continue
         previous = by_author[identifier]
-        person["role_evidence"] = previous["role_evidence"]
+        for field in ("role_evidence", "past_schools"):
+            if field in previous:
+                person[field] = previous[field]
         if identifier in new and schools:
             institution_ids = new[identifier]["_school_papers"]
             person["school_search"] = [school["name"] for school in schools if school["id"] in institution_ids]
@@ -483,16 +531,67 @@ def combine_phd_candidates(ranked, people, school_works, school_people, schools,
     return combined, eligible, sum(person["profile_url"] in new for person in eligible)
 
 
+def current_role_in_region(person, countries):
+    evidence = person["role_evidence"]
+    if not evidence.get("organization") or re.search(r"\b(?:visiting|exchange|intern)\b", evidence["title"], re.I):
+        return False
+    if not countries:
+        return True
+    schools = {identifier: match["school"] for identifier, match in person["_school_papers"].items()}
+    school = schools.get(evidence.get("institution_id")) or school_for_role(evidence, schools) or {}
+    return (evidence.get("organization_country") or school.get("country")) in countries
+
+
+def historical_school_candidates(ranked, schools, context, scope, work_type, today, bucket, countries, role):
+    window = context["publication_window"]
+    start = date.fromisoformat(window["start"]) if window else None
+    topic, queries = context["topic"], tuple(context["queries"])
+    cohort_works, cohort, cohort_errors = historical_research_works(
+        openalex_json, openalex_works, schools, topic, queries, start, today, scope, work_type, countries, bucket,
+    )
+    wider, wider_coverage = wider_phd_works(topic, queries, start, today, scope, work_type, countries, bucket)
+    related_queries = list(dict.fromkeys([*queries, *school_search_queries(topic, queries)]))
+    works = {work["id"]: work for work in [*ranked, *wider, *cohort_works]}
+    relevant = rank_works(list(works.values()), related_queries, pool_limit=None, min_similarity=WIDER_SIMILARITY_FLOOR)
+    _, people = rank_researchers(relevant, limit=None, per_paper=None, countries=countries,
+                                 include_institutions=True, include_school_signals=True)
+    hinted, checked, history_errors = historical_author_hints(openalex_json, people, schools, cohort)
+    shortlist = [person for person in people if person["profile_url"] in hinted][:HISTORY_CHECK_LIMIT]
+    histories = confirm_earlier_schools(openalex_json, shortlist, schools, today, start or today, bucket)
+    verified = [person for person in shortlist if person["profile_url"] in histories]
+    if role == "phd" and verified:
+        subject = " ".join(filter(None, (topic, context["scope"])))
+        verified, _ = phd_candidates(relevant, countries, today, bucket, doctoral_orcid_shortlist(verified), subject,
+                                     author_urls=histories)
+    elif role and verified:
+        verified, _ = filter_roles(verified, role, today, len(verified), distinct_works=False)
+    if role:
+        verified = [person for person in verified if current_role_in_region(person, countries)]
+    if role == "phd" and verified:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            graduated = pool.map(lambda person: linked_doctorate_completion(person, bucket), verified)
+            verified = [person for person, completed in zip(verified, graduated) if not completed]
+    candidates = [{**person, "past_schools": histories[person["profile_url"]]} for person in verified]
+    return relevant, candidates, {
+        "schools": [school["name"] for school in schools], "cohort": len(cohort),
+        "recent_papers": len(relevant), "authors_checked": checked,
+        "historical_matches": len(histories), "verified": len(candidates),
+        "unavailable_queries": cohort_errors + history_errors + wider_coverage["unavailable_queries"],
+    }
+
+
 @lru_cache(maxsize=32)
-def research_candidates(goal, scope, work_type, period, today, bucket, place, role):
+def research_candidates(goal, scope, work_type, period, today, bucket, place, role, lead_only=False):
     scope_name = scope_labels().get(scope) if scope else None
     countries = country_codes(place) if place else ()
     topic, focus, queries, start, sampled, ranked = search_publications(
         openalex_works, goal, scope, scope_name, work_type, period, today, countries,
     )
     author_limit = ORCID_CHECK_LIMIT if role else SCHOOL_RANKING_POOL
-    _, people = rank_researchers(ranked, limit=None if role == "phd" else author_limit,
-                                 per_paper=5 if role else 2, countries=countries, require_orcid=bool(role),
+    shortlist_limit = None if role == "phd" or (lead_only and not role) else author_limit
+    _, people = rank_researchers(ranked, limit=shortlist_limit,
+                                 per_paper=None if lead_only else (5 if role else 2),
+                                 countries=countries, require_orcid=bool(role),
                                  include_school_signals=role != "phd")
     role_checks = None
     if role == "phd":
@@ -516,12 +615,15 @@ def research_candidates(goal, scope, work_type, period, today, bucket, place, ro
 
 
 @lru_cache(maxsize=64)
-def discover_people(goal, scope, work_type, period, today, bucket, place="", role="", education=(), limit=AUTHOR_LIMIT):
-    context, ranked, shortlisted, focus = research_candidates(goal, scope, work_type, period, today, bucket, place, role)
+def discover_people(goal, scope, work_type, period, today, bucket, place="", role="", education=(), limit=AUTHOR_LIMIT,
+                    lead_only=False):
+    context, ranked, shortlisted, focus = research_candidates(
+        goal, scope, work_type, period, today, bucket, place, role, lead_only,
+    )
     schools, education_status = education_preferences(education, bucket)
-    school_coverage = wider_coverage = None
+    school_coverage = wider_coverage = historical_coverage = None
+    countries = country_codes(place) if place else ()
     if role == "phd" and schools:
-        countries = country_codes(place) if place else ()
         school_works, school_people, school_coverage = school_phd_candidates(
             schools, context, scope, work_type, today, bucket, countries,
         )
@@ -538,12 +640,24 @@ def discover_people(goal, scope, work_type, period, today, bucket, place="", rol
             )
             if wider_coverage is not None:
                 wider_coverage["added"] = added
+    if schools:
+        historical_works, alumni, historical_coverage = historical_school_candidates(
+            ranked, schools, context, scope, work_type, today, bucket, countries, role,
+        )
+        ranked, shortlisted, added = combine_phd_candidates(
+            ranked, shortlisted, historical_works, alumni, (), context["queries"], countries,
+        )
+        historical_coverage["added"] = added
     people = choose_researchers(ranked, shortlisted, schools, today, bucket, limit, context["queries"],
-                                reuse_lead=role == "phd")
+                                reuse_lead=role == "phd" or lead_only, lead_only=lead_only)
+    if historical_coverage is not None:
+        historical_coverage["returned"] = sum(bool(person.get("past_schools")) for person in people)
     return {
         **context, "education": education_status,
+        "lead_only": lead_only,
         **({"school_recall": school_coverage} if school_coverage is not None else {}),
         **({"wider_recall": wider_coverage} if wider_coverage is not None else {}),
+        **({"historical_recall": historical_coverage} if historical_coverage is not None else {}),
         "people": card_text(goal, people, context["topic"], focus, generate_questions=limit == AUTHOR_LIMIT),
     }
 
@@ -669,7 +783,9 @@ class Handler(SimpleHTTPRequestHandler):
         place, role = data.get("place", ""), data.get("role", "")
         education = data.get("education", {})
         limit = data.get("limit", AUTHOR_LIMIT)
+        lead_only = data.get("lead_only", False)
         if (not all(isinstance(value, str) for value in (scope, work_type, period, place, role))
+                or not isinstance(lead_only, bool)
                 or type(limit) is not int or not AUTHOR_LIMIT <= limit <= MAX_DISCOVERY_RESULTS):
             return self.send_json(400, {"error": "Choose valid research filters."})
         if (not isinstance(education, dict) or any(
@@ -686,9 +802,10 @@ class Handler(SimpleHTTPRequestHandler):
             goal = goal.strip()
             bucket = int(monotonic() // 300)
             if self.robotics_backend and not (scope or work_type or place or role) and period == "all" and (intent := robotics_intent(goal)):
-                result = discover_robotics(goal, intent, bucket, self.robotics_backend, education, limit)
+                result = discover_robotics(goal, intent, bucket, self.robotics_backend, education, limit, lead_only)
             else:
-                result = discover_people(goal, scope, work_type, period, date.today(), bucket, place, role, education, limit)
+                result = discover_people(goal, scope, work_type, period, date.today(), bucket, place, role, education,
+                                         limit, lead_only)
         except SearchPlannerUnavailable:
             return self.send_json(503, {"error": "The local search model is unavailable. Try again shortly."})
         except InvalidModelAnswer:

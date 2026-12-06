@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Find researchers to meet, with evidence and a concrete conversation starter.">
   <title>Research Signals — Collaborator Explorer</title>
-  <link rel="stylesheet" href="style.css?v=scroll-intro">
-  <script defer src="app.js?v=scroll-intro"></script>
+  <link rel="stylesheet" href="style.css?v=author-roles">
+  <script defer src="app.js?v=school-history"></script>
 </head>
 <body>
   <header class="site-header">
@@ -50,6 +50,7 @@
                 <option value="phd">PhD student</option><option value="masters">Master’s student</option>
               </select></label>
             </div>
+            <label class="authorship-filter"><input id="lead-authors-only" type="checkbox"> First or co-first authors only</label>
             <p id="filter-evidence" class="filter-status">Location and activity use the affiliation and date on a matching work. PhD student status uses ORCID and public university or lab pages found from author affiliations.</p>
             <fieldset class="education-experience" aria-describedby="education-help">
               <legend>Your education experience <span>(optional)</span></legend>
@@ -58,7 +59,7 @@
                 <label>Master’s<input id="master-school" placeholder="University name" autocomplete="off" maxlength="120"></label>
                 <label>PhD<input id="phd-school" placeholder="University name" autocomplete="off" maxlength="120"></label>
               </div>
-              <p id="education-help" class="filter-status">Shared affiliations can improve ranking. PhD searches also look for related work from these schools.</p>
+              <p id="education-help" class="filter-status">School history can add researchers whose recent work matches your topic and region.</p>
               <p id="education-status" class="filter-status" role="status"></p>
             </fieldset>
             <p id="taxonomy-status" class="filter-status" role="status"></p>

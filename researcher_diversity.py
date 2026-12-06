@@ -22,7 +22,8 @@ def balance_school_batches(people, schools, batch_size, limit):
     positions = {person["id"]: index for index, person in enumerate(people)}
     familiar, other = [], []
     for person in people:
-        group = familiar if person["_ranking_institution"] in schools else other
+        familiar_school = person["_ranking_institution"] in schools or person.get("past_schools")
+        group = familiar if familiar_school else other
         group.append(person)
 
     ranked = []

@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 import re
 from urllib.error import URLError
@@ -110,7 +110,7 @@ def school_for_role(role, schools):
     return choices[0] if len(choices) == 1 else None
 
 
-def orcid_school_sources(person, schools, today):
+def orcid_school_sources(person, schools, today, *, past_only=False):
     if not (match := ORCID_URL.fullmatch(person.get("orcid_url") or "")):
         return {}
     matches = {}
@@ -124,6 +124,9 @@ def orcid_school_sources(person, schools, today):
                 item = summary.get(f"{kind}-summary") or {}
                 if (start := partial_date(item.get("start-date"))) and start > today:
                     continue
+                end = partial_date(item.get("end-date"))
+                if past_only and (not end or end > today):
+                    continue
                 organization = item.get("organization") or {}
                 ror = organization_ror(organization)
                 country = (organization.get("address") or {}).get("country")
@@ -134,20 +137,27 @@ def orcid_school_sources(person, schools, today):
                         same = (country and country == school["country"]
                                 and school_name(organization.get("name")) == school_name(school["name"]))
                     if same:
-                        matches.setdefault(school["id"], [{"title": f"ORCID {kind}", "url": person["orcid_url"]}])
+                        evidence = {"title": f"ORCID {kind}", "url": person["orcid_url"]}
+                        if past_only:
+                            evidence["detail"] = (item.get("role-title") or kind.title()).strip()
+                            evidence["period"] = f"{start.year}–{end.year}" if start and start.year != end.year else str(end.year)
+                        matches.setdefault(school["id"], [evidence])
         if len(matches) == len(schools):
             break
     return matches
 
 
 @lru_cache(maxsize=128)
-def school_publication_sources(openalex_json, author_ids, school_ids, _bucket):
+def school_publication_sources(openalex_json, author_ids, school_ids, _bucket, before=None):
     if not author_ids:
         return {}
+    filters = f"author.id:{'|'.join(author_ids)},institutions.id:{'|'.join(school_ids)},is_retracted:false"
+    if before:
+        filters += f",to_publication_date:{before - timedelta(days=1)}"
     try:
         rows = openalex_json("works", {
-            "filter": f"author.id:{'|'.join(author_ids)},institutions.id:{'|'.join(school_ids)},is_retracted:false",
-            "select": "id,doi,title,authorships", "per_page": 100, "sort": "publication_date:desc",
+            "filter": filters, "select": "id,doi,title,authorships,publication_date",
+            "per_page": 100, "sort": "publication_date:desc",
         })["results"]
     except (URLError, OSError, ValueError, KeyError):
         return {}
@@ -155,12 +165,17 @@ def school_publication_sources(openalex_json, author_ids, school_ids, _bucket):
     wanted = set(school_ids)
     sources = defaultdict(lambda: defaultdict(dict))
     for work in rows:
+        published = work.get("publication_date") or ""
+        if before and (not published or published >= before.isoformat()):
+            continue
         for authorship in work.get("authorships") or []:
             identifier = ((authorship.get("author") or {}).get("id") or "").removeprefix("https://openalex.org/")
             if identifier not in selected or not work.get("title"):
                 continue
             doi = work.get("doi") or ""
             paper = {"title": work["title"], "url": doi if doi.startswith("https://doi.org/") else work["id"]}
+            if before:
+                paper.update(detail="Publication affiliation", period=published[:4])
             school_keys = {row["id"].removeprefix("https://openalex.org/")
                            for row in unambiguous_institutions(authorship) if row.get("id")}
             for school_id in school_keys & wanted:
@@ -174,6 +189,9 @@ def shared_school_sources(openalex_json, people, schools, roles, today, bucket):
     sources = defaultdict(dict)
     for person in people:
         identifier = person["id"]
+        for match in person.get("past_schools", ()):
+            if match["school_id"] in school_keys:
+                sources[identifier][match["school_id"]] = match["sources"]
         if roles[identifier] and roles[identifier]["id"] in school_ids:
             evidence = person["role_evidence"]
             sources[identifier][roles[identifier]["id"]] = [

@@ -62,7 +62,8 @@ def role_evidence(data, kind, role, today, profile):
                 )
             if valid:
                 organization = item.get("organization") or {}
-                evidence = {"title": title, "organization": organization.get("name"), "url": profile}
+                evidence = {"title": title, "organization": organization.get("name"), "url": profile,
+                            "start_date": start.isoformat()}
                 if ror := organization_ror(organization):
                     evidence["organization_ror"] = ror
                 if country := (organization.get("address") or {}).get("country"):

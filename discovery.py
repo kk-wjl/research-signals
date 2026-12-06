@@ -156,8 +156,9 @@ def card_text(goal, people, topic, focus, *, generate_questions=True):
         sources = person.pop("sources", [])
         if sources:
             paper, excerpt = connection_evidence(sources, topic, focus)
-            citation = {key: paper[key] for key in ("id", "title", "year", "url", "date", "venue", "type", "work_topic") if key in paper}
-            fit = f"Coauthored “{excerpt}”." if excerpt == paper["title"] else f"“{excerpt}”"
+            citation = {key: paper[key] for key in ("id", "title", "year", "url", "date", "venue", "type",
+                                                    "work_topic", "author_role", "author_role_source") if key in paper}
+            fit = "" if excerpt == paper["title"] else f"“{excerpt}”"
             person["fit"] = {"text": fit, "paper": citation}
         citation, excerpt = person["fit"]["paper"], person["fit"]["text"]
         context, concrete_question = choose_web_question(person.get("web_sources", []))

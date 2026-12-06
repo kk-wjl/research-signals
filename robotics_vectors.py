@@ -101,6 +101,13 @@ def read_library(path, modified):
 
     with np.load(path, allow_pickle=False) as data:
         metadata = json.loads(data["metadata"].item())
+        for work in metadata["works"]:
+            byline = work["authorships"]
+            if any("author_position" in row for row in byline):
+                continue
+            # Earlier libraries saved the complete OpenAlex byline in order.
+            for index, row in enumerate(byline):
+                row["author_position"] = "first" if index == 0 else ("last" if index == len(byline) - 1 else "middle")
         return VectorLibrary(metadata, data["vectors"], faiss.deserialize_index(data["hnsw"]))
 
 
@@ -135,6 +142,7 @@ def collect_works(openalex_works, start, end, pages):
         work["authorships"] = [{
             "author": row["author"],
             "institutions": [{"display_name": inst.get("display_name")} for inst in row.get("institutions", [])],
+            **{key: row[key] for key in ("author_position", "raw_author_name") if key in row},
         } for row in work["authorships"]]
         works.append(work)
     metadata["works"] = sorted(works, key=lambda work: (work["publication_date"], work["id"]))

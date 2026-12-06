@@ -11,7 +11,7 @@ from fetch import document_text, unique_works, with_abstract
 from fusion import TOP_PAPERS_PER_RETRIEVER, reciprocal_rank_fusion
 
 
-WORK_FIELDS = ("id,doi,title,type,publication_year,publication_date,authorships,"
+WORK_FIELDS = ("id,ids,doi,title,type,publication_year,publication_date,authorships,"
                "abstract_inverted_index,primary_location,primary_topic")
 PERIOD_MONTHS = {"all": 0, "6m": 6, "1y": 12, "3y": 36, "5y": 60}
 
@@ -34,7 +34,7 @@ def publication_start(goal, period, today):
 
 
 def get_candidates(openalex_works, queries, start, today, scope, work_type, countries=(),
-                   *, school_id="", per_query=30):
+                   *, school_id="", author_ids=(), per_query=30):
     filters = ["is_retracted:false"]
     if start:
         filters.extend((f"from_publication_date:{start}", f"to_publication_date:{today}"))
@@ -48,6 +48,8 @@ def get_candidates(openalex_works, queries, start, today, scope, work_type, coun
         filters.append("authorships.countries:" + "|".join(countries))
     if school_id:
         filters.append("authorships.institutions.id:" + school_id)
+    if author_ids:
+        filters.append("authorships.author.id:" + "|".join(author_ids))
 
     def search(query):
         return openalex_works({"search": query, "filter": ",".join(filters), "per_page": per_query,

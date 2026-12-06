@@ -4,6 +4,7 @@ const find = id => document.getElementById(id);
 const BATCH_SIZE = 5;
 const RECOMMENDATION_LIMIT = 25;
 const EDUCATION_LABELS = {bachelor: "Bachelor’s", master: "Master’s", phd: "PhD"};
+const AUTHOR_LABELS = {first: "First author", co_first: "Co-first author", coauthor: "Co-author", author: "Author"};
 
 const searchSection = document.querySelector(".research-search");
 if ("IntersectionObserver" in window && searchSection.getBoundingClientRect().top >= window.innerHeight) {
@@ -106,15 +107,24 @@ function researcherQuestions(author, topic, workIds) {
   return panel;
 }
 
+function paperMetadata(paper, date) {
+  const fields = [AUTHOR_LABELS[paper.author_role], paper.type && workTypeLabel(paper.type), paper.venue, date].filter(Boolean);
+  if (!fields.length) return null;
+  const meta = make("p", fields.join(" · "), "work-meta");
+  if (paper.author_role_source) {
+    meta.append(" · ", externalLink("Equal-contribution statement", paper.author_role_source));
+  }
+  return meta;
+}
+
 function evidenceSection(label, content, source) {
   const section = make("div");
   const detail = make("dd");
-  detail.append(content);
+  if (content) detail.append(content);
   if (source) {
     detail.append(externalLink(source.title, source.url, "discovery-source"));
-    const metadata = [source.type && workTypeLabel(source.type), source.venue,
-      source.date ? publicationDate.format(new Date(source.date)) : source.year].filter(Boolean);
-    if (metadata.length) detail.append(make("p", metadata.join(" · "), "work-meta"));
+    const metadata = paperMetadata(source, source.date ? publicationDate.format(new Date(source.date)) : source.year);
+    if (metadata) detail.append(metadata);
     if (source.work_topic) detail.append(make("p", "OpenAlex topic · " + source.work_topic, "work-meta"));
   }
   section.append(make("dt", label), detail);
@@ -165,17 +175,30 @@ function renderLiveResults(search, showWeb) {
       details.append(make("div", affiliation.join(", ") + " · affiliation on work", "person-affiliation"));
     }
     if (author.role_evidence) {
-      const {title, organization, source, url} = author.role_evidence;
-      const role = make("div", [title, organization].filter(Boolean).join(" · "), "person-affiliation");
-      if (source !== "University website") {
-        role.append(" · ", externalLink(source || "ORCID role evidence", url));
+      const {title, organization, source, url, start_date: start} = author.role_evidence;
+      const historical = Boolean(author.past_schools?.length);
+      const role = make("div", [title, organization, historical && start && "Since " + start.slice(0, 4)]
+        .filter(Boolean).join(" · "), "person-affiliation");
+      if (historical || source !== "University website") {
+        role.append(" · ", externalLink(historical ? "Current role evidence" : source || "ORCID role evidence", url));
       }
       details.append(role);
     }
     if (author.school_search?.length) {
       details.append(make("div", "Found by school search · " + author.school_search.join(", "), "person-affiliation"));
     }
+    const pastSchools = author.past_schools || [];
+    for (const {school, sources} of pastSchools) {
+      const earlier = make("div", "Earlier affiliation · " + school, "person-affiliation");
+      for (const {title, url, detail, period} of sources) {
+        const evidence = [detail, period].filter(Boolean).join(", ");
+        if (evidence) earlier.append(" · ", evidence);
+        earlier.append(" · ", externalLink(title, url));
+      }
+      details.append(earlier);
+    }
     for (const {school, sources} of author.shared_schools || []) {
+      if (pastSchools.some(match => match.school === school)) continue;
       const match = make("div", undefined, "person-affiliation");
       match.append("Shared school · " + school);
       for (const source of sources) {
@@ -192,7 +215,11 @@ function renderLiveResults(search, showWeb) {
       details.append(research);
     }
     const evidence = make("dl", undefined, "discovery-evidence");
-    evidence.append(evidenceSection("Evidence for this match", make("p", author.fit.text), author.fit.paper));
+    const match = author.fit.paper;
+    const lead = match?.author_role === "first" || match?.author_role === "co_first";
+    const matchLabel = lead ? "Lead-authored match" : match?.author_role ? "Related publication" : "Evidence for this match";
+    evidence.append(evidenceSection(matchLabel, author.fit.text && make("p", author.fit.text), match));
+    if (author.papers?.[1]) evidence.append(evidenceSection("Supporting publication", null, author.papers[1]));
     if (showWeb && author.web_sources?.length) {
       const supplementary = author.website_only ? author.web_sources.slice(1) : author.web_sources;
       evidence.append(evidenceSection("What official sites add", officialEvidence(supplementary)));
@@ -219,7 +246,8 @@ function renderLiveResults(search, showWeb) {
   find("use-websites").setAttribute("aria-pressed", String(showWeb));
   find("publications-only").setAttribute("aria-pressed", String(!showWeb));
   const baselineSource = find("baseline-source");
-  const applied = [data.scope, data.place, data.role, data.work_type && workTypeLabel(data.work_type),
+  const applied = [data.scope, data.place, data.role, data.lead_only && "First or co-first authors",
+    data.work_type && workTypeLabel(data.work_type),
     period && (period.start <= period.end ? "Publications " + period.start + " through " + period.end
       : "Publications from " + period.start)].filter(Boolean);
   baselineSource.hidden = applied.length === 0;
@@ -269,11 +297,19 @@ function renderLiveResults(search, showWeb) {
       + wider.added + " additional PhD matches");
     if (wider.unavailable_queries) coverage.push("Some broader queries were unavailable");
   }
+  if (data.historical_recall) {
+    const alumni = data.historical_recall;
+    coverage.push("History at " + alumni.schools.join(", ") + " · " + alumni.cohort + " school-history records"
+      + " · " + alumni.recent_papers + " relevant papers · " + alumni.historical_matches
+      + " earlier affiliations confirmed · " + alumni.added + " additional matches");
+    if (alumni.unavailable_queries) coverage.push("Some history queries were unavailable");
+  }
   webCoverage.textContent = coverage.join(" · ");
   webCoverage.hidden = !coverage.length;
   find("search-status").textContent = rows.length
     ? rows.length + (rows.length === 1 ? " recommendation" : " recommendations")
-    : data.role && data.papers_checked ? "No candidates with matching public role evidence. Try Any role for more results."
+    : data.lead_only && data.papers_checked ? "No first- or co-first-author matches for these filters."
+      : data.role && data.papers_checked ? "No candidates with matching public role evidence. Try Any role for more results."
       : "No matching works found. Try broadening the terms or filters.";
 }
 
@@ -288,6 +324,7 @@ const topicInput = find("discipline-topic");
 const topicOptions = find("topic-options");
 const region = find("research-region");
 const academicRole = find("research-role");
+const leadAuthorsOnly = find("lead-authors-only");
 let taxonomy;
 let topicsByLabel = new Map();
 let countryNames = new Map();
@@ -418,7 +455,7 @@ researchForm.addEventListener("submit", async event => {
     const response = await fetch("/api/research/discover", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({goal, scope, work_type, period, place, role, education,
+      body: JSON.stringify({goal, scope, work_type, period, place, role, education, lead_only: leadAuthorsOnly.checked,
         limit: RECOMMENDATION_LIMIT}),
       signal: request.signal
     });
@@ -445,6 +482,7 @@ for (const example of document.querySelectorAll(".research-examples button")) {
     find("research-goal").value = example.dataset.goal;
     for (const control of [domain, field, subfield, topicInput, find("work-type"), region, academicRole]) control.value = "";
     find("publication-period").value = "all";
+    leadAuthorsOnly.checked = false;
     if (taxonomy) refreshTaxonomy();
     researchForm.requestSubmit();
   });
@@ -497,8 +535,8 @@ function renderAuthorProfile(profile) {
   for (const paper of profile.papers) {
     const row = make("li");
     row.append(externalLink(paper.title, paper.url, "profile-paper"));
-    const metadata = [paper.date || paper.year, paper.type && workTypeLabel(paper.type), paper.venue].filter(Boolean);
-    if (metadata.length) row.append(make("p", metadata.join(" · "), "work-meta"));
+    const metadata = paperMetadata(paper, paper.date || paper.year);
+    if (metadata) row.append(metadata);
     works.append(row);
   }
   const overlap = "No overlap with your search description could be established from the available papers.";

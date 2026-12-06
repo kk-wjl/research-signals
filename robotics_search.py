@@ -9,7 +9,7 @@ from compare import bm25, encode
 from fetch import document_text, unique_works, with_abstract
 from fusion import reciprocal_rank_fusion
 
-FIELDS = "id,doi,title,type,publication_year,publication_date,authorships,abstract_inverted_index"
+FIELDS = "id,ids,doi,title,type,publication_year,publication_date,authorships,abstract_inverted_index,primary_location"
 HARDWARE = '(robot OR robotic OR robotics OR gripper)'
 TOUCH = '(tactile OR visuotactile OR "touch sensing")'
 TASKS = {
