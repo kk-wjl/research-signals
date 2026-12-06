@@ -46,22 +46,21 @@
                 <label>Subfield<select id="discipline-subfield"><option value="">All subfields</option></select></label>
                 <label>Topic<input id="discipline-topic" list="topic-options" placeholder="Find a research topic" autocomplete="off"><datalist id="topic-options"></datalist></label>
                 <label>Work type<select id="work-type"><option value="">All work types</option></select></label>
-                <label>Research activity<select id="publication-period" aria-describedby="filter-evidence">
+                <label>Research activity<select id="publication-period">
                   <option value="all">Any time</option><option value="6m">Past six months</option>
                   <option value="1y">Past year</option><option value="3y">Past three years</option>
                   <option value="5y">Past five years</option>
                 </select></label>
-                <label>Region<select id="research-region" aria-describedby="filter-evidence"><option value="">Worldwide</option></select></label>
-                <label>Academic role<select id="research-role" aria-describedby="filter-evidence">
+                <label>Region<select id="research-region"><option value="">Worldwide</option></select></label>
+                <label>Academic role<select id="research-role">
                   <option value="">Any role</option><option value="professor">Professor</option>
                   <option value="phd">PhD student</option><option value="masters">Master’s student</option>
                 </select></label>
               </div>
-              <p id="filter-evidence" class="filter-status">Location and activity use the affiliation and date on a matching work. PhD student status uses ORCID and public university or lab pages found from author affiliations.</p>
               <p id="taxonomy-status" class="filter-status" role="status"></p>
             </details>
             <details class="search-option" id="education-experience">
-              <summary id="education-title">Your education experience <span class="label-icon" aria-hidden="true">📚</span> <span class="optional-label">(optional)</span></summary>
+              <summary id="education-title">Your education experience <span class="label-icon" aria-hidden="true">📚</span></summary>
               <div role="group" aria-labelledby="education-title" aria-describedby="education-help">
                 <div class="filter-grid education-fields">
                   <label>Bachelor’s<input id="bachelor-school" placeholder="University name" autocomplete="off" maxlength="120"></label>

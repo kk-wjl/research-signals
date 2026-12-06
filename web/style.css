@@ -169,7 +169,6 @@ h1, h2, h3, p { margin-top: 0; }
 .filter-grid select:focus-visible, .filter-grid input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .filter-status { margin: 8px 0 0; min-height: 1em; color: var(--muted); font-size: .78rem; }
 .filter-status:empty { display: none; }
-.optional-label { color: var(--muted); font-weight: 400; }
 .label-icon { display: inline-block; margin-inline-start: .15em; font: 400 .95em/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 .education-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 6px; }
 .person-affiliation, .work-meta { color: var(--muted); font-size: .8rem; }
