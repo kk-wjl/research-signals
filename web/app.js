@@ -327,12 +327,13 @@ function initSearchPage(form) {
   const region = find("research-region");
   const academicRole = find("research-role");
   const educationFields = Object.keys(EDUCATION_LABELS).map(level => [level, find(level + "-school")]);
+  const resumeResults = window.location.hash === "#results-view";
   const saved = readSearch();
   let taxonomy;
   let topicsByLabel = new Map();
 
-  function restoreSearch({request, selection}) {
-    goalInput.value = request.goal;
+  function restoreSearch({request, selection}, goal = request.goal) {
+    goalInput.value = goal;
     goalInput.setCustomValidity("");
     period.value = request.period;
     academicRole.value = request.role;
@@ -344,8 +345,8 @@ function initSearchPage(form) {
       refreshTaxonomy(selection);
     }
   }
-  if (saved?.request) restoreSearch(saved);
-  const showSearch = initResultsSection(restoreSearch);
+  if (saved?.request) restoreSearch(saved, resumeResults ? saved.request.goal : "");
+  const showSearch = initResultsSection(restoreSearch, goalInput);
 
   function refreshTaxonomy(selection = {}) {
     fillSelect(field, taxonomy.fields.filter(row => !domain.value || row.domain === domain.value), selection.field);
@@ -425,7 +426,7 @@ function initSearchPage(form) {
     });
   }
 
-  if (window.location.hash === "#results-view") {
+  if (resumeResults) {
     if (saved?.request?.goal) showSearch(saved);
     else window.location.replace("#research-view");
   }
@@ -439,7 +440,7 @@ function showEducationMatches(education) {
   find("education-status").textContent = [matching, advice].filter(Boolean).join(". ");
 }
 
-function initResultsSection(restoreSearch) {
+function initResultsSection(restoreSearch, goalInput) {
   const section = find("results-view");
   const status = find("search-status");
   const summary = find("submitted-goal");
@@ -448,6 +449,16 @@ function initResultsSection(restoreSearch) {
   let currentSearch;
   let activeRequest;
   let lastDiscovery;
+
+  document.querySelector(".intro-link").addEventListener("click", () => {
+    if (goalInput.value.trim() === currentSearch?.request.goal) {
+      goalInput.value = "";
+      goalInput.setCustomValidity("");
+    }
+  });
+  section.querySelector(".back-link").addEventListener("click", () => {
+    if (currentSearch && !goalInput.value) restoreSearch(currentSearch);
+  });
 
   function scrollToResults() {
     if (window.location.hash !== "#results-view") history.pushState(null, "", "#results-view");

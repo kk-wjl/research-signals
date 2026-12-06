@@ -6,7 +6,7 @@
   <meta name="description" content="Find researchers to meet, with evidence and a concrete conversation starter.">
   <title>Research Signals — Collaborator Explorer</title>
   <link rel="stylesheet" href="style.css?v=research-labels">
-  <script defer src="app.js?v=research-labels"></script>
+  <script defer src="app.js?v=blank-search"></script>
 </head>
 <body>
   <header class="site-header">
@@ -28,7 +28,7 @@
       <section class="research-search results" aria-labelledby="search-title">
         <header class="query"><h2 id="search-title">Who do you want to meet, and why?</h2></header>
         <form id="research-form" class="research-form" role="search" aria-labelledby="search-title">
-          <textarea id="research-goal" aria-labelledby="search-title" name="goal" rows="3" placeholder="I’m working on … I’d like to meet people studying …" required minlength="8" maxlength="420"></textarea>
+          <textarea id="research-goal" aria-labelledby="search-title" name="goal" rows="3" placeholder="I’m working on … I’d like to meet people studying …" autocomplete="off" required minlength="8" maxlength="420"></textarea>
           <div class="research-examples" aria-label="Example goals">
             <span>Try an example <span class="label-icon" aria-hidden="true">💡</span></span>
             <button type="button" data-goal="I use 3D spatial information to improve VLA generalization in robotic manipulation. I want to meet researchers studying visual trace guidance for generalizable robot manipulation.">VLA generalization</button>
