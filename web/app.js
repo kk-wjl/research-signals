@@ -3,19 +3,10 @@
 const find = id => document.getElementById(id);
 const BATCH_SIZE = 5;
 const RECOMMENDATION_LIMIT = 25;
+const SEARCH_STORAGE_KEY = "research-signals:search";
 const EDUCATION_LABELS = {bachelor: "Bachelor’s", master: "Master’s", phd: "PhD"};
 const AUTHOR_LABELS = {first: "First author", co_first: "Co-first author", coauthor: "Co-author", author: "Author"};
-
-const searchSection = document.querySelector(".research-search");
-if ("IntersectionObserver" in window && searchSection.getBoundingClientRect().top >= window.innerHeight) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    searchSection.classList.remove("reveal-pending");
-    observer.disconnect();
-  }, {rootMargin: "0px 0px -20px"});
-  searchSection.classList.add("reveal-pending");
-  observer.observe(searchSection);
-}
+const countryNames = new Intl.DisplayNames(["en"], {type: "region"});
 
 function make(tag, text, className) {
   const node = document.createElement(tag);
@@ -169,7 +160,7 @@ function renderLiveResults(search, showWeb) {
     if (author.orcid_url) heading.append(externalLink("ORCID", author.orcid_url, "person-affiliation"));
     if (showWeb && !baseline.has(author.id)) heading.append(make("span", "Added with websites", "grade"));
     details.append(heading);
-    const country = countryNames.get(author.affiliation_country) || author.affiliation_country;
+    const country = author.affiliation_country && countryNames.of(author.affiliation_country);
     const affiliation = [author.affiliation_on_lead_work, country].filter(Boolean);
     if (affiliation.length) {
       details.append(make("div", affiliation.join(", ") + " · affiliation on work", "person-affiliation"));
@@ -317,175 +308,248 @@ function workTypeLabel(value) {
   return value.charAt(0).toUpperCase() + value.slice(1).replaceAll("-", " ");
 }
 
-const domain = find("discipline-domain");
-const field = find("discipline-field");
-const subfield = find("discipline-subfield");
-const topicInput = find("discipline-topic");
-const topicOptions = find("topic-options");
-const region = find("research-region");
-const academicRole = find("research-role");
-const leadAuthorsOnly = find("lead-authors-only");
-let taxonomy;
-let topicsByLabel = new Map();
-let countryNames = new Map();
-
-function fillSelect(select, options) {
-  const previous = select.value;
+function fillSelect(select, options, previous = select.value) {
   select.replaceChildren(select.options[0], ...options.map(row => new Option(row.name, row.id)));
   select.value = options.some(row => row.id === previous) ? previous : "";
 }
 
-function refreshTaxonomy() {
-  fillSelect(field, taxonomy.fields.filter(row => !domain.value || row.domain === domain.value));
-  const inField = row => (!domain.value || row.domain === domain.value) && (!field.value || row.field === field.value);
-  fillSelect(subfield, taxonomy.subfields.filter(inField));
-  const topics = taxonomy.topics.filter(row => inField(row) && (!subfield.value || row.subfield === subfield.value));
-  const counts = new Map();
-  for (const topic of topics) counts.set(topic.name, (counts.get(topic.name) || 0) + 1);
-  topicsByLabel = new Map(topics.map(row => [counts.get(row.name) > 1 ? row.name + " (" + row.id + ")" : row.name, row.id]));
-  topicOptions.replaceChildren(...[...topicsByLabel.keys()].map(label => new Option(label, label)));
-  if (!topicsByLabel.has(topicInput.value)) topicInput.value = "";
-  topicInput.setCustomValidity("");
-}
-
-function offerBroaderTopicSearch(topicId, scopeName) {
-  const topic = taxonomy.topics.find(row => row.id === topicId);
-  const parent = taxonomy.subfields.find(row => row.id === topic?.subfield);
-  if (!parent) return;
-  const retry = make("button", "Search within " + parent.name, "search-retry");
-  retry.type = "button";
-  retry.addEventListener("click", () => {
-    if (topicsByLabel.get(topicInput.value.trim()) !== topicId) return;
-    domain.value = topic.domain;
-    field.value = topic.field;
-    subfield.value = parent.id;
-    topicInput.value = "";
-    refreshTaxonomy();
-    researchForm.requestSubmit();
-  });
-  find("search-status").textContent = "No works matched the OpenAlex topic “" + scopeName
-    + "”. You can search the parent subfield with the same goal and other filters.";
-  find("search-status").append(" ", retry);
-}
-
-for (const select of [domain, field, subfield]) {
-  select.addEventListener("change", () => { if (taxonomy) refreshTaxonomy(); });
-}
-topicInput.addEventListener("input", () => topicInput.setCustomValidity(""));
-
-async function loadTaxonomy() {
+function readSearch() {
   try {
-    const response = await fetch("taxonomy.json");
-    if (!response.ok) throw new Error("Taxonomy unavailable");
-    taxonomy = await response.json();
-    fillSelect(domain, taxonomy.domains);
-    fillSelect(find("work-type"), taxonomy.work_types.map(id => ({id, name: workTypeLabel(id)})));
-    refreshTaxonomy();
-    fillSelect(region, taxonomy.regions.map(row => ({...row, id: "region:" + row.id})));
-    countryNames = new Map(taxonomy.countries.map(row => [row.id, row.name]));
-    find("taxonomy-status").textContent = taxonomy.domains.length + " domains · " + taxonomy.fields.length
-      + " fields · " + taxonomy.subfields.length + " subfields · " + taxonomy.topics.length.toLocaleString("en") + " topics";
+    return JSON.parse(sessionStorage.getItem(SEARCH_STORAGE_KEY));
   } catch {
-    find("taxonomy-status").textContent = "Taxonomy unavailable. Search across all disciplines instead.";
+    return null;
   }
 }
-loadTaxonomy();
 
-const researchForm = find("research-form");
-const educationStatus = find("education-status");
-for (const level of Object.keys(EDUCATION_LABELS)) {
-  find(level + "-school").addEventListener("input", () => { educationStatus.textContent = ""; });
+function rememberSearch(search) {
+  try {
+    sessionStorage.setItem(SEARCH_STORAGE_KEY, JSON.stringify(search));
+  } catch {
+    // The current form and results are available even with browser storage disabled.
+  }
 }
-let activeSearch;
-let lastDiscovery;
-function changeResultSources(showWeb) {
-  if (!lastDiscovery || lastDiscovery.showWeb === showWeb) return;
-  lastDiscovery.batch = 0;
-  renderLiveResults(lastDiscovery, showWeb);
-}
-find("use-websites").addEventListener("click", () => changeResultSources(true));
-find("publications-only").addEventListener("click", () => changeResultSources(false));
 
-function replaceRecommendations() {
-  if (!lastDiscovery || find("replace-people").disabled) return;
-  lastDiscovery.batch += 1;
-  renderLiveResults(lastDiscovery, lastDiscovery.showWeb);
-  const heading = find("live-ranking-title");
-  heading.focus({preventScroll: true});
-  heading.scrollIntoView({block: "start"});
+function initSearchPage(form) {
+  const searchSection = document.querySelector(".research-search");
+  if ("IntersectionObserver" in window && searchSection.getBoundingClientRect().top >= window.innerHeight) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      searchSection.classList.remove("reveal-pending");
+      observer.disconnect();
+    }, {rootMargin: "0px 0px -20px"});
+    searchSection.classList.add("reveal-pending");
+    observer.observe(searchSection);
+  }
+
+  const goalInput = find("research-goal");
+  const domain = find("discipline-domain");
+  const field = find("discipline-field");
+  const subfield = find("discipline-subfield");
+  const topicInput = find("discipline-topic");
+  const topicOptions = find("topic-options");
+  const workType = find("work-type");
+  const period = find("publication-period");
+  const region = find("research-region");
+  const academicRole = find("research-role");
+  const educationFields = Object.keys(EDUCATION_LABELS).map(level => [level, find(level + "-school")]);
+  const saved = readSearch();
+  let taxonomy;
+  let topicsByLabel = new Map();
+
+  function restoreSearch({request, selection}) {
+    goalInput.value = request.goal;
+    goalInput.setCustomValidity("");
+    period.value = request.period;
+    academicRole.value = request.role;
+    for (const [level, input] of educationFields) input.value = request.education[level];
+    if (taxonomy) {
+      domain.value = selection.domain;
+      workType.value = request.work_type;
+      region.value = request.place;
+      refreshTaxonomy(selection);
+    }
+  }
+  if (saved?.request) restoreSearch(saved);
+  const showSearch = initResultsSection(restoreSearch);
+
+  function refreshTaxonomy(selection = {}) {
+    fillSelect(field, taxonomy.fields.filter(row => !domain.value || row.domain === domain.value), selection.field);
+    const inField = row => (!domain.value || row.domain === domain.value) && (!field.value || row.field === field.value);
+    fillSelect(subfield, taxonomy.subfields.filter(inField), selection.subfield);
+    const topics = taxonomy.topics.filter(row => inField(row) && (!subfield.value || row.subfield === subfield.value));
+    const counts = new Map();
+    for (const topic of topics) counts.set(topic.name, (counts.get(topic.name) || 0) + 1);
+    topicsByLabel = new Map(topics.map(row => [counts.get(row.name) > 1 ? row.name + " (" + row.id + ")" : row.name, row.id]));
+    topicOptions.replaceChildren(...[...topicsByLabel.keys()].map(label => new Option(label, label)));
+    const topic = selection.topic ?? topicInput.value;
+    topicInput.value = topicsByLabel.has(topic) ? topic : "";
+    topicInput.setCustomValidity("");
+  }
+
+  async function loadTaxonomy() {
+    try {
+      const response = await fetch("taxonomy.json");
+      if (!response.ok) throw new Error("Taxonomy unavailable");
+      taxonomy = await response.json();
+      fillSelect(domain, taxonomy.domains, saved?.selection.domain);
+      fillSelect(workType, taxonomy.work_types.map(id => ({id, name: workTypeLabel(id)})), saved?.request.work_type);
+      fillSelect(region, taxonomy.regions.map(row => ({...row, id: "region:" + row.id})), saved?.request.place);
+      refreshTaxonomy(saved?.selection);
+      find("taxonomy-status").textContent = taxonomy.domains.length + " domains · " + taxonomy.fields.length
+        + " fields · " + taxonomy.subfields.length + " subfields · " + taxonomy.topics.length.toLocaleString("en") + " topics";
+    } catch {
+      find("taxonomy-status").textContent = "Taxonomy unavailable. Search across all disciplines instead.";
+    }
+  }
+  loadTaxonomy();
+
+  for (const select of [domain, field, subfield]) {
+    select.addEventListener("change", () => { if (taxonomy) refreshTaxonomy(); });
+  }
+  goalInput.addEventListener("input", () => goalInput.setCustomValidity(""));
+  topicInput.addEventListener("input", () => topicInput.setCustomValidity(""));
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const goal = goalInput.value.trim();
+    if (goal.length < goalInput.minLength) {
+      goalInput.setCustomValidity("Describe who you want to meet in at least 8 characters.");
+      goalInput.reportValidity();
+      return;
+    }
+    const topic = topicInput.value.trim();
+    const topicId = topicsByLabel.get(topic);
+    if (topic && !topicId) {
+      topicInput.setCustomValidity("Choose an OpenAlex topic from the suggestions or clear the topic field.");
+      topicInput.reportValidity();
+      return;
+    }
+    const scope = topicId ? "topic:" + topicId : subfield.value ? "subfield:" + subfield.value
+      : field.value ? "field:" + field.value : domain.value ? "domain:" + domain.value : "";
+    const selectedTopic = taxonomy?.topics.find(row => row.id === topicId);
+    const parent = taxonomy?.subfields.find(row => row.id === selectedTopic?.subfield);
+    showSearch({
+      request: {goal, scope, work_type: workType.value, period: period.value, place: region.value, role: academicRole.value,
+        education: Object.fromEntries(educationFields.map(([level, input]) => [level, input.value.trim()])),
+        limit: RECOMMENDATION_LIMIT},
+      selection: {domain: domain.value, field: field.value, subfield: subfield.value, topic},
+      broader: parent && {name: parent.name, selection: {domain: selectedTopic.domain, field: selectedTopic.field,
+        subfield: parent.id, topic: ""}}
+    });
+  });
+
+  for (const example of form.querySelectorAll(".research-examples button")) {
+    example.addEventListener("click", () => {
+      goalInput.value = example.dataset.goal;
+      goalInput.setCustomValidity("");
+      for (const control of [domain, field, subfield, topicInput, workType, region, academicRole]) control.value = "";
+      period.value = "all";
+      if (taxonomy) refreshTaxonomy();
+      form.requestSubmit();
+    });
+  }
+
+  if (window.location.hash === "#results-view") {
+    if (saved?.request?.goal) showSearch(saved);
+    else window.location.replace("#research-view");
+  }
 }
-find("replace-people").addEventListener("click", replaceRecommendations);
 
 function showEducationMatches(education) {
   if (!education) return;
   const matching = education.matched.map(({level, school}) => EDUCATION_LABELS[level] + " · " + school).join(" / ");
   const unclear = education.unresolved.map(({name}) => "“" + name + "”").join(", ");
   const advice = unclear ? "Could not identify " + unclear + ". Try the full university name and city." : "";
-  educationStatus.textContent = [matching, advice].filter(Boolean).join(". ");
+  find("education-status").textContent = [matching, advice].filter(Boolean).join(". ");
 }
 
-researchForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  const topicId = topicsByLabel.get(topicInput.value.trim());
-  if (topicInput.value.trim() && !topicId) {
-    topicInput.setCustomValidity("Choose an OpenAlex topic from the suggestions or clear the topic field.");
-    topicInput.reportValidity();
-    return;
-  }
-  activeSearch?.abort();
-  const request = new AbortController();
-  activeSearch = request;
-
+function initResultsSection(restoreSearch) {
+  const section = find("results-view");
   const status = find("search-status");
-  const goal = find("research-goal").value.trim();
-  const scope = topicId ? "topic:" + topicId : subfield.value ? "subfield:" + subfield.value
-    : field.value ? "field:" + field.value : domain.value ? "domain:" + domain.value : "";
-  const work_type = find("work-type").value;
-  const period = find("publication-period").value;
-  const place = region.value;
-  const role = academicRole.value;
-  const education = Object.fromEntries(Object.keys(EDUCATION_LABELS).map(level => [
-    level, find(level + "-school").value.trim()
-  ]));
-  educationStatus.textContent = "";
-  status.classList.remove("notice");
-  status.textContent = "Searching OpenAlex and ranking researchers…";
-  find("live-results").hidden = true;
-  try {
-    const response = await fetch("/api/research/discover", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({goal, scope, work_type, period, place, role, education, lead_only: leadAuthorsOnly.checked,
-        limit: RECOMMENDATION_LIMIT}),
-      signal: request.signal
-    });
-    if (!response.headers.get("Content-Type")?.includes("application/json")) {
-      throw new Error("Live search is unavailable. Start the demo with python3 serve.py and reload.");
-    }
-    const data = await response.json();
-    if (request.signal.aborted) return;
-    if (!response.ok) throw new Error(data.error || "Search failed. Try again shortly.");
-    lastDiscovery = {data, goal, signal: request.signal, profiles: new Map(), batch: 0};
-    showEducationMatches(data.education);
-    renderLiveResults(lastDiscovery, Boolean(data.web?.people.length));
-    if (topicId && !data.papers_checked && topicsByLabel.get(topicInput.value.trim()) === topicId) {
-      offerBroaderTopicSearch(topicId, data.scope);
-    }
-  } catch (error) {
-    if (request.signal.aborted) return;
-    status.classList.add("notice");
-    status.textContent = error instanceof TypeError ? "Could not reach the search server. Try again shortly." : error.message;
+  const summary = find("submitted-goal");
+  const spinner = find("search-spinner");
+  const retry = find("retry-search");
+  let currentSearch;
+  let activeRequest;
+  let lastDiscovery;
+
+  function scrollToResults() {
+    if (window.location.hash !== "#results-view") history.pushState(null, "", "#results-view");
+    section.focus({preventScroll: true});
+    section.scrollIntoView({block: "start"});
   }
-});
-for (const example of document.querySelectorAll(".research-examples button")) {
-  example.addEventListener("click", () => {
-    find("research-goal").value = example.dataset.goal;
-    for (const control of [domain, field, subfield, topicInput, find("work-type"), region, academicRole]) control.value = "";
-    find("publication-period").value = "all";
-    leadAuthorsOnly.checked = false;
-    if (taxonomy) refreshTaxonomy();
-    researchForm.requestSubmit();
+
+  function changeResultSources(showWeb) {
+    if (!lastDiscovery || lastDiscovery.showWeb === showWeb) return;
+    lastDiscovery.batch = 0;
+    renderLiveResults(lastDiscovery, showWeb);
+  }
+  find("use-websites").addEventListener("click", () => changeResultSources(true));
+  find("publications-only").addEventListener("click", () => changeResultSources(false));
+  const replace = find("replace-people");
+  replace.addEventListener("click", () => {
+    if (!lastDiscovery || replace.disabled) return;
+    lastDiscovery.batch += 1;
+    renderLiveResults(lastDiscovery, lastDiscovery.showWeb);
+    scrollToResults();
   });
+
+  async function runSearch(search) {
+    activeRequest?.abort();
+    const controller = new AbortController();
+    activeRequest = controller;
+    currentSearch = search;
+    const {request, selection, broader} = search;
+    rememberSearch(search);
+    lastDiscovery = null;
+    retry.hidden = true;
+    find("live-results").hidden = true;
+    find("education-status").textContent = "";
+    summary.textContent = request.goal;
+    section.hidden = false;
+    scrollToResults();
+    spinner.hidden = false;
+    status.classList.remove("notice");
+    status.textContent = "Searching OpenAlex and ranking researchers…";
+    try {
+      const response = await fetch("/api/research/discover", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({...request, lead_only: true}),
+        signal: controller.signal
+      });
+      if (!response.headers.get("Content-Type")?.includes("application/json")) {
+        throw new Error("Live search is unavailable. Try again shortly.");
+      }
+      const data = await response.json();
+      if (controller.signal.aborted) return;
+      if (!response.ok) throw new Error(data.error || "Search failed. Try again shortly.");
+      lastDiscovery = {data, goal: request.goal, signal: controller.signal, profiles: new Map(), batch: 0};
+      showEducationMatches(data.education);
+      renderLiveResults(lastDiscovery, Boolean(data.web?.people.length));
+      if (broader && !data.papers_checked) {
+        const broaden = make("button", "Search within " + broader.name, "search-retry");
+        broaden.type = "button";
+        broaden.addEventListener("click", () => {
+          const widerSearch = {request: {...request, scope: "subfield:" + broader.selection.subfield},
+            selection: broader.selection};
+          restoreSearch(widerSearch);
+          runSearch(widerSearch);
+        });
+        status.textContent = "No works matched the OpenAlex topic “" + (data.scope || selection.topic) + "”.";
+        status.append(" ", broaden);
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      status.classList.add("notice");
+      status.textContent = error instanceof TypeError ? "Could not reach the search server. Try again shortly." : error.message;
+      retry.hidden = false;
+    } finally {
+      if (activeRequest === controller) spinner.hidden = true;
+    }
+  }
+  retry.addEventListener("click", () => runSearch(currentSearch));
+  return runSearch;
 }
 
 function profileSection(title, content) {
@@ -635,3 +699,5 @@ function expandableProfile(author, search) {
   });
   return {button, panel};
 }
+
+initSearchPage(find("research-form"));

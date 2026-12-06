@@ -783,7 +783,7 @@ class Handler(SimpleHTTPRequestHandler):
         place, role = data.get("place", ""), data.get("role", "")
         education = data.get("education", {})
         limit = data.get("limit", AUTHOR_LIMIT)
-        lead_only = data.get("lead_only", False)
+        lead_only = data.get("lead_only", True)
         if (not all(isinstance(value, str) for value in (scope, work_type, period, place, role))
                 or not isinstance(lead_only, bool)
                 or type(limit) is not int or not AUTHOR_LIMIT <= limit <= MAX_DISCOVERY_RESULTS):

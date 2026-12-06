@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Find researchers to meet, with evidence and a concrete conversation starter.">
   <title>Research Signals — Collaborator Explorer</title>
-  <link rel="stylesheet" href="style.css?v=author-roles">
-  <script defer src="app.js?v=school-history"></script>
+  <link rel="stylesheet" href="style.css?v=scroll-results">
+  <script defer src="app.js?v=scroll-results"></script>
 </head>
 <body>
   <header class="site-header">
@@ -25,14 +25,21 @@
         Start your search <span class="intro-arrow" aria-hidden="true">↓</span>
       </a>
     </section>
-    <div id="research-view" tabindex="-1">
+    <div id="research-view" class="scroll-target" tabindex="-1">
       <section class="research-search results" aria-labelledby="search-title">
         <header class="query"><h2 id="search-title">Who do you want to meet, and why?</h2></header>
         <form id="research-form" class="research-form" role="search" aria-labelledby="search-title">
           <textarea id="research-goal" aria-labelledby="search-title" name="goal" rows="3" placeholder="I’m working on … I’d like to meet people studying …" required minlength="8" maxlength="420"></textarea>
-          <button class="search-submit" type="submit">Find people</button>
+          <div class="research-examples" aria-label="Example goals">
+            <span>Try an example <span class="label-icon" aria-hidden="true">💡</span></span>
+            <button type="button" data-goal="I use 3D spatial information to improve VLA generalization in robotic manipulation. I want to meet researchers studying visual trace guidance for generalizable robot manipulation.">VLA generalization</button>
+            <button type="button" data-goal="I want to meet researchers who use camera traps to estimate snow leopard abundance and ask how they account for animals missed by the cameras.">Wildlife monitoring</button>
+            <button type="button" data-goal="I want to meet researchers who study pharmacist-led medication reconciliation at hospital discharge and ask how they measure medication errors.">Medication safety</button>
+            <button type="button" data-goal="I want to meet researchers studying how urban tree canopy changes neighborhood heat exposure using satellite surface temperature.">Urban heat</button>
+            <button type="button" data-goal="I want to meet historians who study annotations in medieval manuscripts so I can ask how they identify who wrote the notes.">Medieval manuscripts</button>
+          </div>
           <details class="research-filters" open>
-            <summary>Research filters</summary>
+            <summary>Research filters <span class="label-icon" aria-hidden="true">🎛️</span></summary>
             <div class="filter-grid">
               <label>Domain<select id="discipline-domain"><option value="">All domains</option></select></label>
               <label>Field<select id="discipline-field"><option value="">All fields</option></select></label>
@@ -50,38 +57,42 @@
                 <option value="phd">PhD student</option><option value="masters">Master’s student</option>
               </select></label>
             </div>
-            <label class="authorship-filter"><input id="lead-authors-only" type="checkbox"> First or co-first authors only</label>
             <p id="filter-evidence" class="filter-status">Location and activity use the affiliation and date on a matching work. PhD student status uses ORCID and public university or lab pages found from author affiliations.</p>
             <fieldset class="education-experience" aria-describedby="education-help">
-              <legend>Your education experience <span>(optional)</span></legend>
+              <legend>Your education experience <span class="label-icon" aria-hidden="true">📚</span> <span class="optional-label">(optional)</span></legend>
               <div class="filter-grid education-fields">
                 <label>Bachelor’s<input id="bachelor-school" placeholder="University name" autocomplete="off" maxlength="120"></label>
                 <label>Master’s<input id="master-school" placeholder="University name" autocomplete="off" maxlength="120"></label>
                 <label>PhD<input id="phd-school" placeholder="University name" autocomplete="off" maxlength="120"></label>
               </div>
               <p id="education-help" class="filter-status">School history can add researchers whose recent work matches your topic and region.</p>
-              <p id="education-status" class="filter-status" role="status"></p>
             </fieldset>
             <p id="taxonomy-status" class="filter-status" role="status"></p>
           </details>
+          <div class="search-actions">
+            <button class="search-submit" type="submit">Find people <span aria-hidden="true">↓</span></button>
+          </div>
         </form>
-        <div class="research-examples" aria-label="Example goals">
-          <span>Try an example</span>
-          <button type="button" data-goal="I use 3D spatial information to improve VLA generalization in robotic manipulation. I want to meet researchers studying visual trace guidance for generalizable robot manipulation.">VLA generalization</button>
-          <button type="button" data-goal="I want to meet researchers who use camera traps to estimate snow leopard abundance and ask how they account for animals missed by the cameras.">Wildlife monitoring</button>
-          <button type="button" data-goal="I want to meet researchers who study pharmacist-led medication reconciliation at hospital discharge and ask how they measure medication errors.">Medication safety</button>
-          <button type="button" data-goal="I want to meet researchers studying how urban tree canopy changes neighborhood heat exposure using satellite surface temperature.">Urban heat</button>
-          <button type="button" data-goal="I want to meet historians who study annotations in medieval manuscripts so I can ask how they identify who wrote the notes.">Medieval manuscripts</button>
+      </section>
+    </div>
+    <section id="results-view" class="results-page scroll-target" aria-labelledby="live-ranking-title" tabindex="-1" hidden>
+      <a class="back-link" href="#research-view"><span aria-hidden="true">↑</span> Edit search</a>
+      <header class="results-heading">
+        <h2 id="live-ranking-title">People worth meeting <span class="label-icon" aria-hidden="true">🤝</span></h2>
+        <p id="submitted-goal"></p>
+      </header>
+      <div class="results results-panel">
+        <div class="result-state">
+          <span id="search-spinner" class="search-spinner" aria-hidden="true" hidden></span>
+          <p id="search-status" class="search-status" role="status"></p>
         </div>
-        <p id="search-status" class="search-status" role="status"></p>
-        <section id="live-results" aria-labelledby="live-ranking-title" hidden>
+        <button id="retry-search" class="search-retry" type="button" hidden>Try again</button>
+        <p id="education-status" class="filter-status"></p>
+        <div id="live-results" hidden>
+          <p id="baseline-source" class="comparison-note" hidden></p>
           <div id="source-comparison" class="comparison-options" role="group" aria-label="Sources used for recommendations" hidden>
             <button id="use-websites" type="button" class="workspace-mode" aria-pressed="true">Publications + websites</button>
             <button id="publications-only" type="button" class="workspace-mode" aria-pressed="false">Publications only</button>
-          </div>
-          <p id="baseline-source" class="comparison-note" hidden></p>
-          <div class="list-heading">
-            <h3 id="live-ranking-title" tabindex="-1">People worth meeting</h3>
           </div>
           <div class="recommendation-actions" id="recommendation-actions" hidden>
             <button type="button" id="replace-people" class="search-retry" aria-controls="live-rankings">Not a fit? Try another 5</button>
@@ -93,9 +104,9 @@
             <p id="discovery-queries"></p>
             <p id="website-coverage" hidden></p>
           </details>
-        </section>
-      </section>
-    </div>
+        </div>
+      </div>
+    </section>
   </main>
 </body>
 </html>
