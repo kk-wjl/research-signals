@@ -122,7 +122,14 @@ ranking. The remaining checks give preference to papers that have fewer than
 two authors in the verification shortlist.
 
 The general ranking prioritizes relevance and reduces repeated institutions
-and overlapping lead papers. With education preferences, the search aims for
+and overlapping lead papers. **Why this match?** breaks the planned topic into
+research criteria and checks them against the matching paper's title and
+abstract. Direct evidence ranks ahead of related matches within each school
+group. MiniLM can help identify related excerpts. Direct support requires
+explicit text from the paper. The panel links its source and flags gaps when
+the available text cannot confirm a criterion.
+
+With education preferences, the search aims for
 three people from the entered schools and two from elsewhere in one group,
 then two and three in the next. The entered schools share the same allocation.
 When the PhD pool is short on people from other schools, a deeper topic search
@@ -179,9 +186,9 @@ Run the earlier three-method comparison on new live OpenAlex results with
 The [recent results](artifacts/RECENT_ROBOTICS_RESULTS.md) list the recorded
 run's top five per method and the evidence judgments used for Precision@5.
 
-## Run the local model and ask follow-up questions
+## Run the local search planner
 
-On Apple Silicon, run the local answer model in a second terminal from this
+On Apple Silicon, run the local language model in a second terminal from this
 directory. The first run downloads about 2.3 GB of model weights.
 
 ```sh
@@ -191,22 +198,16 @@ HF_HOME="$PWD/model/huggingface" .venv-rag/bin/mlx_lm.server \
   --host 127.0.0.1 --port 8771 --model mlx-community/Qwen3-4B-Instruct-2507-4bit
 ```
 
-Keep `.venv/bin/python serve.py` running on port 8770. Open **Why this researcher?**
-on a result and ask about the study. The app fetches works for that author from
-the current result, including available abstracts. The follow-up question and
-model inference stay on the machine. The service checks that each
-citation refers to a retrieved paper and that the quoted span occurs in its
-title or abstract. Users can inspect the quote to check whether it supports
-the answer. The model reports insufficient evidence when the papers cannot
-answer the question.
+Keep `.venv/bin/python serve.py` running on port 8770. The local model turns the
+goal into search phrases. Match explanations come from the same title and
+abstract evidence used in ranking.
 
 ## Deploy on Render
 
 Connect this repository in a [Render Blueprint](https://render.com/docs/blueprint-spec)
 to create the Free web service in the included configuration. The build downloads
 a pinned quantized MiniLM model. The hosted demo searches live OpenAlex, runs
-BM25 and MiniLM ranking on CPU, and uses keyword-based query planning. Follow-up
-questions return related publication excerpts with citations.
+BM25 and MiniLM ranking on CPU, and uses keyword-based query planning.
 
 The research phrases reach OpenAlex. The hosted demo can start with anonymous
 OpenAlex access and accepts an optional server-side `OPENALEX_API_KEY` for more

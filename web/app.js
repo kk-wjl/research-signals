@@ -6,6 +6,8 @@ const RECOMMENDATION_LIMIT = 25;
 const SEARCH_STORAGE_KEY = "research-signals:search";
 const EDUCATION_LABELS = {bachelor: "Bachelor’s", master: "Master’s", phd: "PhD"};
 const AUTHOR_LABELS = {first: "First author", co_first: "Co-first author", coauthor: "Co-author", author: "Author"};
+const MATCH_LABELS = {direct: "Direct match", related: "Related research", insufficient: "Limited evidence"};
+const CRITERION_LABELS = {supported: "Supported", related: "Related evidence", unconfirmed: "Evidence gap"};
 const countryNames = new Intl.DisplayNames(["en"], {type: "region"});
 
 function make(tag, text, className) {
@@ -15,86 +17,59 @@ function make(tag, text, className) {
   return node;
 }
 
+function publicSourceUrl(href) {
+  try {
+    const url = new URL(href);
+    if ((url.protocol === "https:" || url.protocol === "http:") && !/(^|\.)openalex\.org$/i.test(url.hostname)) {
+      return url.href;
+    }
+  } catch {
+    // Some publications only have an internal identifier.
+  }
+  return null;
+}
+
 function externalLink(text, href, className) {
+  const url = publicSourceUrl(href);
+  if (!url) return make("span", text, className);
   const link = make("a", text, className);
-  link.href = href;
+  link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   return link;
 }
 
-function renderResearchAnswer(output, data) {
-  const claims = data.claims.map(claim => {
-    const paragraph = make("p", claim.text + " ");
-    const cite = externalLink("[" + claim.paper.id + "]", claim.paper.url, "qa-citation");
-    cite.setAttribute("aria-label", "Source " + claim.paper.id + ", " + claim.paper.title);
-    paragraph.append(cite);
-    return paragraph;
-  });
-  output.replaceChildren(...claims);
-  if (data.message) output.append(make("p", data.message));
-  if (!claims.length) return;
+function researcherMatch(author) {
+  const match = author.match_evidence;
+  const panel = make("details", undefined, "match-evidence");
+  const summary = make("summary", "Why this match? ");
+  const badge = make("span", MATCH_LABELS[match.status], "match-status");
+  badge.dataset.status = match.status;
+  summary.append(badge);
+  summary.setAttribute("aria-label", `Why this match? ${author.name}. ${MATCH_LABELS[match.status]}`);
 
-  const evidence = make("details", undefined, "qa-evidence");
-  evidence.append(make("summary", "View cited evidence"));
-  const shown = new Set();
-  for (const {paper, quote} of data.claims) {
-    const key = paper.id + "\n" + quote;
-    if (shown.has(key)) continue;
-    shown.add(key);
-    const title = "[" + paper.id + "] " + paper.title + (paper.year ? " (" + paper.year + ")" : "");
-    evidence.append(externalLink(title, paper.url, "paper"), make("blockquote", quote));
-  }
-  output.append(evidence);
-}
-
-function researcherQuestions(author, topic, workIds) {
-  const panel = make("details", undefined, "research-qa");
-  const summary = make("summary", "Why this researcher?");
-  summary.setAttribute("aria-label", "Why this researcher? " + author.name);
-  const form = make("form", undefined, "qa-form");
-  const field = make("label", "Ask about " + author.name);
-  const question = make("input");
-  question.type = "text";
-  question.required = true;
-  question.minLength = 8;
-  question.maxLength = 400;
-  question.placeholder = "e.g. What did their research test?";
-  field.append(question);
-  const submit = make("button", "Ask", "search-submit");
-  submit.type = "submit";
-  form.append(field, submit);
-
-  const status = make("p", "", "search-status");
-  status.setAttribute("role", "status");
-  const output = make("div", undefined, "qa-answer");
-  panel.append(summary, form, status, output);
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (submit.disabled) return;
-    submit.disabled = true;
-    status.classList.remove("notice");
-    output.replaceChildren();
-    status.textContent = "Checking the researcher’s publications…";
-    try {
-      const response = await fetch("/api/research/ask", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({author: author.profile_url.split("/").pop(), topic, question: question.value.trim(), work_ids: workIds})
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Could not answer the question.");
-      renderResearchAnswer(output, data);
-      const count = data.papers_checked;
-      status.textContent = count + (count === 1 ? " publication checked" : " publications checked");
-    } catch (error) {
-      status.classList.add("notice");
-      status.textContent = error instanceof Error && !(error instanceof SyntaxError || error instanceof TypeError)
-        ? error.message : "Could not reach the answer service. Try again shortly.";
-    } finally {
-      submit.disabled = false;
+  const evidence = make("ul", undefined, "match-criteria");
+  for (const criterion of match.criteria) {
+    const item = make("li");
+    const heading = make("p", undefined, "match-criterion");
+    heading.append(make("strong", criterion.label), make("span", CRITERION_LABELS[criterion.status], "work-meta"));
+    item.append(heading);
+    if (criterion.quote) {
+      const quote = make("blockquote", criterion.quote);
+      const citation = publicSourceUrl(match.paper.url);
+      if (citation) quote.cite = citation;
+      item.append(quote, make("span", criterion.source_kind === "title" ? "Paper title" : "Paper abstract", "work-meta"));
     }
-  });
+    evidence.append(item);
+  }
+  const source = make("p", undefined, "match-source");
+  source.append(externalLink(match.paper.title, match.paper.url, "discovery-source"));
+  panel.append(summary, evidence, source);
+  if (match.question) {
+    const question = make("p", undefined, "match-question");
+    question.append(make("strong", "What to ask"), " ", match.question);
+    panel.append(question);
+  }
   return panel;
 }
 
@@ -116,9 +91,10 @@ function evidenceSection(label, content, source) {
     detail.append(externalLink(source.title, source.url, "discovery-source"));
     const metadata = paperMetadata(source, source.date ? publicationDate.format(new Date(source.date)) : source.year);
     if (metadata) detail.append(metadata);
-    if (source.work_topic) detail.append(make("p", "OpenAlex topic · " + source.work_topic, "work-meta"));
+    if (source.work_topic) detail.append(make("p", "Research topic · " + source.work_topic, "work-meta"));
   }
-  section.append(make("dt", label), detail);
+  const term = label ? make("dt", label) : make("dt", "Matching publication", "visually-hidden");
+  section.append(term, detail);
   return section;
 }
 
@@ -208,20 +184,21 @@ function renderLiveResults(search, showWeb) {
     const evidence = make("dl", undefined, "discovery-evidence");
     const match = author.fit.paper;
     const lead = match?.author_role === "first" || match?.author_role === "co_first";
-    const matchLabel = lead ? "Lead-authored match" : match?.author_role ? "Related publication" : "Evidence for this match";
-    evidence.append(evidenceSection(matchLabel, author.fit.text && make("p", author.fit.text), match));
+    const matchLabel = lead ? null : match?.author_role ? "Related publication" : "Evidence for this match";
+    const excerpt = !author.match_evidence && author.fit.text ? make("p", author.fit.text) : null;
+    evidence.append(evidenceSection(matchLabel, excerpt, match));
     if (author.papers?.[1]) evidence.append(evidenceSection("Supporting publication", null, author.papers[1]));
     if (showWeb && author.web_sources?.length) {
       const supplementary = author.website_only ? author.web_sources.slice(1) : author.web_sources;
       evidence.append(evidenceSection("What official sites add", officialEvidence(supplementary)));
     }
-    if (!profile) {
+    if (!profile && !author.match_evidence) {
       const openerSource = author.opener.paper?.url === author.fit.paper?.url ? undefined : author.opener.paper;
       evidence.append(evidenceSection("What to ask", make("p", author.opener.text), openerSource));
     }
     details.append(evidence);
+    if (author.match_evidence) details.append(researcherMatch(author));
     if (profile) details.append(profile.panel);
-    else if (!author.website_only) details.append(researcherQuestions(author, data.topic, author.papers?.map(paper => paper.work_id)));
     item.append(number, details);
     return item;
   });
@@ -237,19 +214,17 @@ function renderLiveResults(search, showWeb) {
   find("use-websites").setAttribute("aria-pressed", String(showWeb));
   find("publications-only").setAttribute("aria-pressed", String(!showWeb));
   const baselineSource = find("baseline-source");
-  const applied = [data.scope, data.place, data.role, data.lead_only && "First or co-first authors",
+  const applied = [data.scope, data.place, data.role,
     data.work_type && workTypeLabel(data.work_type),
     period && (period.start <= period.end ? "Publications " + period.start + " through " + period.end
       : "Publications from " + period.start)].filter(Boolean);
   baselineSource.hidden = applied.length === 0;
   baselineSource.textContent = applied.join(" · ");
   const retrieval = data.retrieval;
-  const source = retrieval?.indexed_at
-    ? "Local OpenAlex index · refreshed " + retrieval.indexed_at.slice(0, 10)
-    : "Live OpenAlex";
+  const indexRefresh = retrieval?.indexed_at ? "Index refreshed " + retrieval.indexed_at.slice(0, 10) + " · " : "";
   const backend = retrieval?.backend === "hnsw" ? "Faiss HNSW" : "exact CPU KNN";
-  find("discovery-queries").textContent = source + " · " + data.papers_checked
-    + " works checked · BM25 + MiniLM (" + backend + ") · Topic, institution, and paper re-ranking · "
+  find("discovery-queries").textContent = indexRefresh + data.papers_checked
+    + " works checked · BM25 + MiniLM (" + backend + ") · Paper evidence, institution, and diversity re-ranking · "
     + data.queries.join(" · ");
   find("live-results").hidden = false;
   const webCoverage = find("website-coverage");
@@ -420,7 +395,8 @@ function initSearchPage(form) {
     const topic = topicInput.value.trim();
     const topicId = topicsByLabel.get(topic);
     if (topic && !topicId) {
-      topicInput.setCustomValidity("Choose an OpenAlex topic from the suggestions or clear the topic field.");
+      find("research-filters").open = true;
+      topicInput.setCustomValidity("Choose a topic from the suggestions or clear the topic field.");
       topicInput.reportValidity();
       return;
     }
@@ -510,7 +486,7 @@ function initResultsSection(restoreSearch) {
     scrollToResults();
     spinner.hidden = false;
     status.classList.remove("notice");
-    status.textContent = "Searching OpenAlex and ranking researchers…";
+    status.textContent = "Finding and ranking researchers…";
     try {
       const response = await fetch("/api/research/discover", {
         method: "POST",
@@ -536,7 +512,7 @@ function initResultsSection(restoreSearch) {
           restoreSearch(widerSearch);
           runSearch(widerSearch);
         });
-        status.textContent = "No works matched the OpenAlex topic “" + (data.scope || selection.topic) + "”.";
+        status.textContent = "No publications matched the topic “" + (data.scope || selection.topic) + "”.";
         status.append(" ", broaden);
       }
     } catch (error) {
@@ -590,10 +566,9 @@ function profileClaim(claim, missing) {
 function renderAuthorProfile(profile) {
   const article = make("article", undefined, "author-profile");
   const links = make("div", undefined, "person-line");
-  links.append(externalLink("OpenAlex", profile.url, "discovery-source"));
   if (profile.homepage) links.append(externalLink("Author homepage", profile.homepage, "discovery-source"));
   if (profile.orcid_url) links.append(externalLink("ORCID", profile.orcid_url, "discovery-source"));
-  article.append(links);
+  if (links.childElementCount) article.append(links);
 
   const works = make("ul", undefined, "profile-evidence");
   for (const paper of profile.papers) {
@@ -659,8 +634,7 @@ function expandableProfile(author, search) {
   const status = make("p", undefined, "profile-status");
   status.setAttribute("role", "status");
   const output = make("div");
-  const questions = researcherQuestions(author, search.data.topic, author.papers?.map(paper => paper.work_id));
-  panel.append(status, output, questions);
+  panel.append(status, output);
   let loaded = false;
   let loading = false;
 

@@ -186,7 +186,7 @@ def publication_background(author, selected, publication, person):
     if not background and person["institutions"]:
         background.append({
             "text": "Latest publication affiliation: " + ", ".join(person["institutions"]),
-            "source": {"title": "OpenAlex author record", "url": person["url"]},
+            "source": {"title": "Researcher record", "url": person["url"]},
         })
     return background
 

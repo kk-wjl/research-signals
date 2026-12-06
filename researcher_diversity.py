@@ -4,6 +4,7 @@ from collections import Counter
 
 from compare import encode
 from fetch import document_text, with_abstract
+from match_evidence import evidence_priority
 
 
 PROTECTED_RESULTS = 2
@@ -35,10 +36,11 @@ def balance_school_batches(people, schools, batch_size, limit):
         for group, count in ((familiar, familiar_count), (other, size - familiar_count)):
             for _ in range(count):
                 # Prefer a new institution and a different lead paper among relevant candidates.
-                index = min(range(len(group)), key=lambda i: (
-                    group[i]["papers"][0]["work_id"] in works,
-                    group[i]["_ranking_institution"] in institutions,
-                    i,
+                index = max(range(len(group)), key=lambda i: (
+                    evidence_priority(group[i]),
+                    group[i]["papers"][0]["work_id"] not in works,
+                    group[i]["_ranking_institution"] not in institutions,
+                    -i,
                 ))
                 person = group.pop(index)
                 institutions.add(person["_ranking_institution"])
@@ -54,6 +56,7 @@ def diversify_researchers(people, works_by_id, queries, page_size, limit):
 
     # A result can advance at most LOOKAHEAD - 1 slots in this pass.
     people = people[:limit + LOOKAHEAD - 1]
+    match_priorities = [evidence_priority(person) for person in people]
     institutions = [person["_ranking_institution"] for person in people]
     papers = [works_by_id[person["papers"][0]["work_id"]] for person in people]
     vectors = encode([*(document_text(with_abstract(paper)) for paper in papers), *queries])
@@ -78,7 +81,8 @@ def diversify_researchers(people, works_by_id, queries, page_size, limit):
         while remaining and len(page) < page_limit:
             min_similarity = query_similarity[remaining[0]] - MAX_QUERY_SIMILARITY_GAP
             eligible = (offset for offset, index in enumerate(remaining[:LOOKAHEAD])
-                        if query_similarity[index] >= min_similarity)
+                        if match_priorities[index] >= match_priorities[remaining[0]]
+                        and query_similarity[index] >= min_similarity)
             candidate = remaining.pop(max(eligible, key=score))
             page.append(candidate)
             if institution := institutions[candidate]:

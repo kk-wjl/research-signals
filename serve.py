@@ -20,6 +20,7 @@ from alumni_recall import HISTORY_CHECK_LIMIT, confirm_earlier_schools, historic
 from author_profile import AUTHOR_FIELDS, build_profile, find_author
 from discovery import SearchPlannerUnavailable, card_text
 from fetch import abstract_text
+from match_evidence import assess_publications, evidence_priority
 from official_web import search_sites
 from paper_authorship import LEAD_ROLES, author_role, confirmed_cofirst
 from research_qa import InvalidModelAnswer, answer_question, select_evidence
@@ -284,10 +285,18 @@ def choose_author_papers(candidates, works_by_id, bucket, lead_only):
     return people[:SCHOOL_RANKING_POOL] if lead_only else people
 
 
-def choose_researchers(ranked, candidates, schools, today, bucket, limit, queries, reuse_lead=False, lead_only=False):
+def choose_researchers(ranked, candidates, schools, today, bucket, limit, queries, *, topic, focus="",
+                       reuse_lead=False, lead_only=False):
     works_by_id = {openalex_id(work["id"], "W"): work for work in ranked}
     people = choose_author_papers(candidates, works_by_id, bucket, lead_only)
     people = rank_with_schools(openalex_json, people, ranked, schools, today, bucket)
+    lead_ids = dict.fromkeys(person["papers"][0]["work_id"] for person in people)
+    matches = assess_publications({identifier: works_by_id[identifier] for identifier in lead_ids}, topic, focus)
+    for person in people:
+        paper = person["papers"][0]
+        if match := matches.get(paper["work_id"]):
+            person["match_evidence"] = {**match, "paper": paper}
+    people.sort(key=evidence_priority, reverse=True)
     unique, remaining, seen, seen_orcids = [], [], set(), set()
     for person in people:
         if orcid := person.get("orcid_url"):
@@ -327,7 +336,7 @@ def discover_robotics(goal, intent, cache_bucket, backend, education=(), limit=A
                                     per_paper=None if lead_only else 2, include_school_signals=True)
     schools, education_status = education_preferences(education, cache_bucket)
     candidates = choose_researchers(ranked, shortlist, schools, today, cache_bucket, limit, (intent.rank_text,),
-                                    reuse_lead=lead_only, lead_only=lead_only)
+                                    topic=intent.rank_text, reuse_lead=lead_only, lead_only=lead_only)
     for person in candidates:
         person["recent"] = person["papers"][0]
     pages, web_scope, web_people = [], False, []
@@ -649,7 +658,8 @@ def discover_people(goal, scope, work_type, period, today, bucket, place="", rol
         )
         historical_coverage["added"] = added
     people = choose_researchers(ranked, shortlisted, schools, today, bucket, limit, context["queries"],
-                                reuse_lead=role == "phd" or lead_only, lead_only=lead_only)
+                                topic=context["topic"], focus=focus, reuse_lead=role == "phd" or lead_only,
+                                lead_only=lead_only)
     if historical_coverage is not None:
         historical_coverage["returned"] = sum(bool(person.get("past_schools")) for person in people)
     return {
@@ -706,8 +716,8 @@ class Handler(SimpleHTTPRequestHandler):
                             reason = code
             self.log_message("OpenAlex returned HTTP %s (%s; %s)", error.code, reason, content_type)
             if error.code in (401, 403, 429):
-                return self.send_json(503, {"error": "OpenAlex access is temporarily limited. Try again later."})
-        return self.send_json(502, {"error": "OpenAlex is unavailable right now. Try again shortly."})
+                return self.send_json(503, {"error": "Research data access is temporarily limited. Try again later."})
+        return self.send_json(502, {"error": "Research data is temporarily unavailable. Try again shortly."})
 
     def run_api(self, action, data):
         if not HOSTED_DEMO:
