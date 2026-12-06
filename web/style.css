@@ -45,6 +45,7 @@ h1, h2, h3, p { margin-top: 0; }
 .intro-text {
   max-width: 38ch;
   margin: 1.25rem auto 0;
+  transform: translateY(.75rem);
   color: var(--muted);
   font-size: clamp(1rem, 2vw, 1.2rem);
   text-wrap: balance;
