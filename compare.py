@@ -1,6 +1,6 @@
 """Compare BM25 and MiniLM for intent-based author discovery."""
 import argparse
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, OrderedDict
 from functools import lru_cache
 import hashlib
 import json
@@ -15,6 +15,8 @@ from search_timing import stage
 
 MODEL_DIR = Path(__file__).resolve().parent / "model"
 _cpu = Lock()
+HOSTED_BATCH = 8
+_batch_vectors = OrderedDict()
 
 QUERIES = {
     "dexterous-touch": "Tactile feedback for dexterous in-hand object manipulation with an anthropomorphic robot hand",
@@ -72,7 +74,7 @@ def embed(texts, model_dir):
     revision = tuple((model_dir / name).stat().st_mtime_ns for name in ("model.onnx", "tokenizer.json"))
     tokenizer, session, input_names = load_encoder(model_dir, revision)
     batches = []
-    batch_size = 8 if HOSTED_DEMO else 16
+    batch_size = HOSTED_BATCH if HOSTED_DEMO else 16
     for start in range(0, len(texts), batch_size):
         encoded = tokenizer.encode_batch(texts[start : start + batch_size])
         mask = np.asarray([item.attention_mask for item in encoded], dtype=np.int64)
@@ -94,14 +96,29 @@ def encode(texts):
             raise FileNotFoundError(model_dir / name)
     if not HOSTED_DEMO:
         return embed(texts, model_dir)
-    # Let network lookups overlap, but keep just one ONNX activation batch in memory.
+    # Dynamic quantization depends on the other texts in the batch. Reuse
+    # only identical ordered batches, keyed without retaining the raw inputs.
+    import numpy as np
+
+    revision = tuple((model_dir / name).stat().st_mtime_ns for name in ("model.onnx", "tokenizer.json"))
+    batches = []
     with stage("encoder_wait"):
         _cpu.acquire()
     try:
-        with stage("encoder"):
-            return embed(texts, model_dir)
+        for start in range(0, len(texts), HOSTED_BATCH):
+            batch = texts[start:start + HOSTED_BATCH]
+            key = (revision, tuple(hashlib.sha256(text.encode()).digest() for text in batch))
+            if key in _batch_vectors:
+                _batch_vectors.move_to_end(key)
+            else:
+                with stage("encoder"):
+                    _batch_vectors[key] = embed(batch, model_dir)
+                if len(_batch_vectors) > 128:
+                    _batch_vectors.popitem(last=False)
+            batches.append(_batch_vectors[key])
     finally:
         _cpu.release()
+    return np.concatenate(batches)
 
 
 def rank_authors(papers, scores, limit=5, priorities=None):

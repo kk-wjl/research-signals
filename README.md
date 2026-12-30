@@ -102,8 +102,9 @@ The app searches [OpenAlex works](https://help.openalex.org/data/works/) live,
 deduplicates candidates, combines BM25 and exact MiniLM rankings, and groups
 works by OpenAlex author ID. Results show five researchers at a time, up to 25
 per search. **Not a fit? Try another 5** shows the next group, including
-any smaller final group. **Previous 5** revisits earlier matches without
-running another search. Each card links to a lead work with
+any smaller final group. The hosted site can defer part of the diversity
+ranking until that first click. **Previous 5** revisits earlier matches
+without running another search. Each card links to a lead work with
 a supporting excerpt, work type, publication date, and source venue. An
 ORCID link appears when available.
 Publication affiliations reflect the evidence paper and may differ from a current role.
@@ -238,3 +239,24 @@ per process and do not guarantee latency for slow upstream requests.
 
 Run `python -m unittest -v test_search_queue` with Python 3.12 to exercise
 the local HTTP server using controlled lookups without spending API quota.
+
+### First-page latency
+
+The hosted UI requests `first_page: true` with the same 25-result limit.
+Candidate retrieval, lead-author checks, evidence and school scoring stay
+intact. The diversity ranker looks ahead four places, so the first five
+choices depend on at most the first eight candidates and the query. Preserve
+whole MiniLM batches including the query batch because dynamic quantization
+is sensitive to batch composition. Only identical ordered batches can reuse
+cached vectors. School balancing needs the full pool and uses eager ranking.
+
+When the response includes a continuation, POST it as `{"continuation":"…"}`
+to `/api/research/more` for the completed list. The token is valid for up to
+15 minutes within the same process, subject to eviction after 64 entries.
+HTTP 410 means the client needs a fresh search. Clients that omit
+`first_page` still receive all results in one call.
+
+In `Server-Timing`, `encoder` and `encoder_wait` are nested within retrieval,
+evidence and diversity. Do not add them to the stage durations. Run
+`python -m unittest -v test_search_queue test_progressive` for queue,
+cache and page-order checks.

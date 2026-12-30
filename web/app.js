@@ -203,14 +203,16 @@ function renderLiveResults(search, showWeb) {
     return item;
   });
   find("live-rankings").replaceChildren(...rows);
-  const remaining = people.length - start - rows.length;
-  find("recommendation-actions").hidden = people.length <= BATCH_SIZE;
+  const total = data.total_people ?? people.length;
+  const remaining = total - start - rows.length;
+  find("recommendation-actions").hidden = total <= BATCH_SIZE;
   find("previous-people").hidden = !start;
   const next = find("replace-people");
+  next.disabled = false;
   next.hidden = remaining <= 0;
   next.textContent = remaining >= BATCH_SIZE ? "Not a fit? Try another 5"
     : remaining === 1 ? "Show last match" : "Show last " + remaining + " matches";
-  find("batch-status").textContent = (start + 1) + "–" + (start + rows.length) + " of " + people.length;
+  find("batch-status").textContent = (start + 1) + "–" + (start + rows.length) + " of " + total;
   const webMatches = data.web?.people.length || 0;
   find("source-comparison").hidden = webMatches === 0;
   find("use-websites").setAttribute("aria-pressed", String(showWeb));
@@ -473,7 +475,9 @@ async function requestResearch(path, payload, signal, onBusy) {
     signal.throwIfAborted();
     if (response.ok) return data;
     if (response.status !== 429 || data.code !== "search_busy" || attempt >= 1) {
-      throw new Error(data.error || "Search failed. Try again shortly.");
+      const error = new Error(data.error || "Search failed. Try again shortly.");
+      error.status = response.status;
+      throw error;
     }
     const delay = Math.min(30, Math.max(1, Number(response.headers.get("Retry-After")) || 5));
     onBusy?.(true);
@@ -519,10 +523,34 @@ function initResultsSection(restoreSearch, goalInput) {
   find("publications-only").addEventListener("click", () => changeResultSources(false));
   for (const [id, step] of [["replace-people", 1], ["previous-people", -1]]) {
     const button = find(id);
-    button.addEventListener("click", () => {
-      if (!lastDiscovery || button.hidden) return;
-      lastDiscovery.batch += step;
-      renderLiveResults(lastDiscovery, lastDiscovery.showWeb);
+    button.addEventListener("click", async () => {
+      const search = lastDiscovery;
+      if (!search || button.hidden || button.disabled) return;
+      const {data, signal} = search;
+      if (step > 0 && data.continuation) {
+        button.disabled = true;
+        const batchStatus = find("batch-status");
+        batchStatus.textContent = "Ranking the remaining matches…";
+        try {
+          const result = await requestResearch("/api/research/more", {continuation: data.continuation}, signal);
+          if (signal.aborted || search !== lastDiscovery) return;
+          data.people = result.people;
+          delete data.continuation;
+        } catch (error) {
+          if (signal.aborted || search !== lastDiscovery) return;
+          button.disabled = false;
+          if (error.status === 410) {
+            batchStatus.textContent = "These results expired. Refresh the search to see more.";
+            button.hidden = true;
+            retry.hidden = false;
+          } else {
+            batchStatus.textContent = "Couldn’t load more matches. Try again.";
+          }
+          return;
+        }
+      }
+      search.batch += step;
+      renderLiveResults(search, search.showWeb);
       scrollToResults();
     });
   }
@@ -552,7 +580,7 @@ function initResultsSection(restoreSearch, goalInput) {
       }
     }, 12000);
     try {
-      const data = await requestResearch("/api/research/discover", {...request, lead_only: true},
+      const data = await requestResearch("/api/research/discover", {...request, lead_only: true, first_page: true},
         controller.signal, busy => {
           status.textContent = busy ? "Search is busy. Retrying automatically in a few seconds…" : loading;
         });

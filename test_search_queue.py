@@ -136,3 +136,21 @@ class HostedSearchTests(unittest.TestCase):
         self.assertEqual(result[1]["profile"]["id"], "A1")
         self.release.set()
         self.assertEqual(pending.result()[0], 200)
+
+    def test_paging_tokens_are_separate_and_expire(self):
+        class Plan:
+            def finish(self):
+                return list(range(12))
+
+        payload = {"_pending": Plan(), "people": list(range(5)), "total_people": 12}
+        with patch.object(serve, "discover_people", return_value=payload), patch.object(serve, "monotonic", return_value=1):
+            first = self.request("urban heat", first_page=True, limit=25)[1]
+            second = self.request("urban heat", first_page=True, limit=25)[1]
+            self.assertNotIn("_pending", first)
+            self.assertNotEqual(first["continuation"], second["continuation"])
+            endpoint = "/api/research/more"
+            args = dict(endpoint=endpoint, continuation=first["continuation"])
+            self.assertEqual(self.request(**args)[1]["people"][:5], first["people"])
+            self.assertEqual(self.request(endpoint=endpoint, continuation="invalid")[0], 400)
+        with patch.object(serve, "monotonic", return_value=902):
+            self.assertEqual(self.request(**args)[0], 410)

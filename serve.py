@@ -1,6 +1,6 @@
 """Serve the demo and query OpenAlex for new research intents."""
 import argparse
-from collections import Counter, defaultdict, deque
+from collections import Counter, OrderedDict, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from functools import lru_cache
@@ -26,7 +26,7 @@ from official_web import search_sites
 from paper_authorship import LEAD_ROLES, author_role, confirmed_cofirst
 from research_qa import InvalidModelAnswer, answer_question, select_evidence
 from runtime_config import HOSTED_DEMO
-from researcher_diversity import balance_school_batches, diversify_researchers
+from researcher_diversity import DeferredRanking, balance_school_batches, diversify_researchers
 from researcher_roles import ORCID_CHECK_LIMIT, ORCID_URL, ROLE_NAMES, doctoral_orcid_shortlist, filter_roles
 from robotics_discovery import robotics_website_shortlist
 from robotics_search import fetch_candidates, rank_candidates, robotics_intent, six_months_before
@@ -293,7 +293,7 @@ def choose_author_papers(candidates, works_by_id, bucket, lead_only):
 
 
 def choose_researchers(ranked, candidates, schools, today, bucket, limit, queries, *, topic, focus="",
-                       reuse_lead=False, lead_only=False):
+                       reuse_lead=False, lead_only=False, first_page=False):
     works_by_id = {openalex_id(work["id"], "W"): work for work in ranked}
     with stage("authorship"):
         people = choose_author_papers(candidates, works_by_id, bucket, lead_only)
@@ -318,6 +318,15 @@ def choose_researchers(ranked, candidates, schools, today, bucket, limit, querie
         seen.add(lead)
     preferred = {school_name(school["name"]) for school in schools}
     with stage("diversity"):
+        # School balancing can promote a candidate from anywhere in the pool.
+        # Always rank the full set before showing a school-personalized page.
+        if first_page and not preferred:
+            plan = DeferredRanking.prepare(unique, remaining if reuse_lead else [], works_by_id,
+                                           queries, AUTHOR_LIMIT, limit)
+            if plan:
+                for person in plan.people + plan.duplicates:
+                    person["sources"] = source_papers(person, works_by_id)[:1]
+                return plan
         people = diversify_researchers(unique, works_by_id, queries, AUTHOR_LIMIT, len(unique) if preferred else limit)
     if reuse_lead:
         people.extend(remaining)
@@ -637,7 +646,7 @@ def research_candidates(goal, scope, work_type, period, today, bucket, place, ro
 
 @lru_cache(maxsize=64)
 def discover_people(goal, scope, work_type, period, today, bucket, place="", role="", education=(), limit=AUTHOR_LIMIT,
-                    lead_only=False):
+                    lead_only=False, first_page=False):
     search_args = (goal, scope, work_type, period, today, bucket, place, role, lead_only)
     if education:
         with ThreadPoolExecutor(max_workers=1) as pool:
@@ -677,7 +686,15 @@ def discover_people(goal, scope, work_type, period, today, bucket, place="", rol
         historical_coverage["added"] = added
     people = choose_researchers(ranked, shortlisted, schools, today, bucket, limit, context["queries"],
                                 topic=context["topic"], focus=focus, reuse_lead=role == "phd" or lead_only,
-                                lead_only=lead_only)
+                                lead_only=lead_only, first_page=first_page and HOSTED_DEMO)
+    extra = {}
+    if isinstance(people, DeferredRanking):
+        plan = people
+        card_text(goal, plan.people + plan.duplicates, context["topic"], focus, generate_questions=False)
+        cards = [{k: v for k, v in person.items() if k != "_ranking_institution"} for person in plan.first]
+        extra = {"_pending": plan, "total_people": plan.total}
+    else:
+        cards = card_text(goal, people, context["topic"], focus, generate_questions=limit == AUTHOR_LIMIT)
     if historical_coverage is not None:
         historical_coverage["returned"] = sum(bool(person.get("past_schools")) for person in people)
     return {
@@ -686,7 +703,7 @@ def discover_people(goal, scope, work_type, period, today, bucket, place="", rol
         **({"school_recall": school_coverage} if school_coverage is not None else {}),
         **({"wider_recall": wider_coverage} if wider_coverage is not None else {}),
         **({"historical_recall": historical_coverage} if historical_coverage is not None else {}),
-        "people": card_text(goal, people, context["topic"], focus, generate_questions=limit == AUTHOR_LIMIT),
+        "people": cards, **extra,
     }
 
 
@@ -714,6 +731,8 @@ def question_works(author, topic, work_ids, bucket):
 class Handler(SimpleHTTPRequestHandler):
     robotics_backend = None
     searches = SearchQueue()
+    pending = OrderedDict()
+    pending_lock = Lock()
     feedback_lock = Lock()
     received_feedback = deque(maxlen=1024)
 
@@ -796,6 +815,7 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path
         handlers = {
             "/api/research/discover": self.send_discovery,
+            "/api/research/more": self.send_more,
             "/api/research/ask": self.send_research_answer,
             "/api/research/profile": self.send_author_profile,
             "/api/research/feedback": self.send_search_feedback,
@@ -864,8 +884,9 @@ class Handler(SimpleHTTPRequestHandler):
         education = data.get("education", {})
         limit = data.get("limit", AUTHOR_LIMIT)
         lead_only = data.get("lead_only", True)
+        first_page = data.get("first_page", False)
         if (not all(isinstance(value, str) for value in (scope, work_type, period, place, role))
-                or not isinstance(lead_only, bool)
+                or not isinstance(lead_only, bool) or not isinstance(first_page, bool)
                 or type(limit) is not int or not AUTHOR_LIMIT <= limit <= MAX_DISCOVERY_RESULTS):
             return self.send_json(400, {"error": "Choose valid research filters."})
         if (not isinstance(education, dict) or any(
@@ -886,7 +907,7 @@ class Handler(SimpleHTTPRequestHandler):
                                       limit, lead_only)
             else:
                 result = self.compute(discover_people, goal, scope, work_type, period, date.today(), bucket,
-                                      place, role, education, limit, lead_only)
+                                      place, role, education, limit, lead_only, first_page)
         except SearchPlannerUnavailable:
             return self.send_json(503, {"error": "The local search model is unavailable. Try again shortly."})
         except InvalidModelAnswer:
@@ -895,7 +916,28 @@ class Handler(SimpleHTTPRequestHandler):
             return self.openalex_error(error)
         except (ImportError, FileNotFoundError):
             return self.send_json(503, {"error": "Local embedding is unavailable. Install requirements.txt and the MiniLM model files."})
-        return self.send_json(200, {**result, "feedback_id": uuid4().hex})
+        output = {**result, "feedback_id": uuid4().hex}
+        if plan := output.pop("_pending", None):
+            token = uuid4().hex
+            with self.pending_lock:
+                self.pending[token] = (monotonic() + 900, plan)
+                while len(self.pending) > 64:
+                    self.pending.popitem(last=False)
+            output["continuation"] = token
+        return self.send_json(200, output)
+
+    def send_more(self, data):
+        token = data.get("continuation") if isinstance(data, dict) else None
+        if not isinstance(token, str) or not re.fullmatch(r"[a-f0-9]{32}", token):
+            return self.send_json(400, {"error": "Invalid search continuation."})
+        with self.pending_lock:
+            expires, plan = self.pending.get(token, (0, None))
+            if expires <= monotonic():
+                self.pending.pop(token, None)
+                plan = None
+        if plan is None:
+            return self.send_json(410, {"error": "These results expired. Run your search again."})
+        return self.send_json(200, {"people": self.compute(plan.finish)})
 
     def send_research_answer(self, data):
         try:

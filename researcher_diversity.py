@@ -2,7 +2,7 @@
 
 from collections import Counter
 
-from compare import encode
+from compare import HOSTED_BATCH, encode
 from fetch import document_text, with_abstract
 from match_evidence import evidence_priority
 
@@ -50,17 +50,65 @@ def balance_school_batches(people, schools, batch_size, limit):
     return ranked
 
 
+def ranking_texts(people, works_by_id):
+    papers = (works_by_id[person["papers"][0]["work_id"]] for person in people)
+    return [document_text(with_abstract(paper)) for paper in papers]
+
+
 def diversify_researchers(people, works_by_id, queries, page_size, limit):
     if min(len(people), limit) <= PROTECTED_RESULTS:
         return people[:limit]
-
-    # A result can advance at most LOOKAHEAD - 1 slots in this pass.
     people = people[:limit + LOOKAHEAD - 1]
+    vectors = encode([*ranking_texts(people, works_by_id), *queries])
+    return rank_vectors(people, vectors, page_size, limit)
+
+
+class DeferredRanking:
+    """Return the exact first page while postponing untouched ONNX batches."""
+
+    @classmethod
+    def prepare(cls, unique, duplicates, works_by_id, queries, page_size, limit):
+        people = unique[:limit + LOOKAHEAD - 1]
+        # Each choice inspects at most LOOKAHEAD candidates. Keep complete
+        # original batches, including the one containing the query. Dynamic
+        # quantization can change a vector when its batch companions change.
+        needed = page_size + LOOKAHEAD - 1
+        prefix = (needed + HOSTED_BATCH - 1) // HOSTED_BATCH * HOSTED_BATCH
+        suffix = len(people) // HOSTED_BATCH * HOSTED_BATCH
+        if limit <= page_size or prefix >= suffix:
+            return None
+        texts = [*ranking_texts(people, works_by_id), *queries]
+        return cls(people, duplicates[:max(0, limit - len(people))], texts, page_size, limit, prefix, suffix)
+
+    def __init__(self, people, duplicates, texts, page_size, limit, prefix, suffix):
+        import numpy as np
+
+        self.people, self.duplicates = people, duplicates
+        self.page_size, self.limit = page_size, limit
+        self.total = min(limit, len(people) + len(duplicates))
+        self.middle = texts[prefix:suffix]
+        self.offset = prefix
+        known = encode(texts[:prefix] + texts[suffix:])
+        self.vectors = np.zeros((len(texts), known.shape[1]), dtype=known.dtype)
+        self.vectors[:prefix] = known[:prefix]
+        self.vectors[suffix:] = known[prefix:]
+        self.first = rank_vectors(people, self.vectors, page_size, page_size)
+        self.complete = None
+
+    def finish(self):
+        if self.complete is None:
+            vectors = self.vectors.copy()
+            vectors[self.offset:self.offset + len(self.middle)] = encode(self.middle)
+            ranked = rank_vectors(self.people, vectors, self.page_size, self.limit)
+            self.complete = [{k: v for k, v in row.items() if k != "_ranking_institution"}
+                             for row in (ranked + self.duplicates)[:self.limit]]
+        return self.complete
+
+
+def rank_vectors(people, vectors, page_size, limit):
     match_priorities = [evidence_priority(person) for person in people]
     institutions = [person["_ranking_institution"] for person in people]
-    papers = [works_by_id[person["papers"][0]["work_id"]] for person in people]
-    vectors = encode([*(document_text(with_abstract(paper)) for paper in papers), *queries])
-    paper_vectors, query_vectors = vectors[:len(papers)], vectors[len(papers):]
+    paper_vectors, query_vectors = vectors[:len(people)], vectors[len(people):]
     query_similarity = (paper_vectors @ query_vectors.T).max(axis=1)
     paper_similarity = paper_vectors @ paper_vectors.T
 
