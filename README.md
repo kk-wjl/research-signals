@@ -101,8 +101,9 @@ The local model extracts focused research phrases from the current input.
 The app searches [OpenAlex works](https://help.openalex.org/data/works/) live,
 deduplicates candidates, combines BM25 and exact MiniLM rankings, and groups
 works by OpenAlex author ID. Results show five researchers at a time, up to 25
-per search. **Not a fit? Try another 5** replaces the current group with five
-unseen matches when a full group remains. Each card links to a lead work with
+per search. **Not a fit? Try another 5** shows the next group, including
+any smaller final group. **Previous 5** revisits earlier matches without
+running another search. Each card links to a lead work with
 a supporting excerpt, work type, publication date, and source venue. An
 ORCID link appears when available.
 Publication affiliations reflect the evidence paper and may differ from a current role.
@@ -218,3 +219,22 @@ The research phrases reach OpenAlex. The hosted demo can start with anonymous
 OpenAlex access and accepts an optional server-side `OPENALEX_API_KEY` for more
 capacity. The health check is `/health`. A free instance can take about a minute
 to wake after a period of inactivity.
+
+### Concurrent visitors
+
+Each hosted process runs up to two research jobs and holds four more in FIFO
+order for up to 40 seconds before they start. Searches and profile lookups
+share these slots. Up to eight additional callers can join identical pending
+jobs, including the same filters, project context and cache window. Each
+search response gets a separate feedback ID. Static pages, health checks and
+feedback bypass the queue.
+
+The browser retries a busy response once after the server's suggested delay
+plus jitter. Provider quota errors do not trigger this retry. Network I/O
+overlaps while hosted ONNX inference is serialized to limit peak memory.
+Inspect the HTTP `Server-Timing` header for queue and compute time (including
+external lookups), or shared wait time, in milliseconds. The limits apply
+per process and do not guarantee latency for slow upstream requests.
+
+Run `python -m unittest -v test_search_queue` with Python 3.12 to exercise
+the local HTTP server using controlled lookups without spending API quota.

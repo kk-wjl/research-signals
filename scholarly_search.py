@@ -62,7 +62,11 @@ def get_candidates(openalex_works, queries, start, today, scope, work_type, coun
             batches = list(pool.map(search, queries))
     # Untimed works remain eligible for searches without a publication-date filter.
     works = (work for batch in batches for work in batch)
-    return [with_abstract(work) for work in unique_works(works, start, today)]
+    candidates = [with_abstract(work) for work in unique_works(works, start, today)]
+    for work in candidates:
+        # The decoded text is sufficient for ranking and citation excerpts.
+        work.pop("abstract_inverted_index", None)
+    return candidates
 
 
 def rank_works(works, queries, *, pool_limit=TOP_PAPERS_PER_RETRIEVER, min_similarity=None):

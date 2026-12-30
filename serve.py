@@ -34,6 +34,7 @@ from robotics_vectors import HNSW_SEARCH, load_library
 from school_ranking import rank_with_schools, resolve_school, school_choice, school_for_role, school_name, unambiguous_institutions
 from school_recall import SCHOOL_ORCID_LIMIT, WIDER_SIMILARITY_FLOOR, find_school_works, find_wider_works, school_search_queries
 from scholarly_search import PERIOD_MONTHS, rank_works, search_publications
+from search_queue import SearchBusy, SearchQueue
 from taxonomy import catalog, country_codes, regions, scope_labels
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -52,6 +53,7 @@ WIDER_ORCID_LIMIT = 108
 OTHER_SCHOOLS_TARGET = 5
 EDUCATION_LEVELS = ("bachelor", "master", "phd")
 DISCOVERY_FIELDS = "id,doi,title,type,publication_year,authorships,abstract_inverted_index"
+OPENALEX_SLOTS = BoundedSemaphore(4)
 
 
 def openalex_id(url, prefix):
@@ -172,17 +174,20 @@ def openalex_json(entity, params):
                   headers={"Accept": "application/json", "User-Agent": "Research-Signals"})
     if key := os.environ.get("OPENALEX_API_KEY"):
         req.add_header("Authorization", f"Bearer {key}")
-    try:
-        with urlopen(req, timeout=16) as response:
+
+    def fetch():
+        with OPENALEX_SLOTS, urlopen(req, timeout=16) as response:
             return json.load(response)
+
+    try:
+        return fetch()
     except HTTPError as error:
         delay = error.headers.get("Retry-After", "")
         if error.code != 429 or delay not in ("0", "1", "2"):
             raise
         error.close()
         sleep(max(1, int(delay)))
-    with urlopen(req, timeout=16) as response:
-        return json.load(response)
+    return fetch()
 
 
 def openalex_works(params):
@@ -378,8 +383,8 @@ def phd_candidates(ranked, countries, today, cache_bucket, orcid_shortlist, topi
         directory_lookup = pool.submit(check_directories, people, today, cache_bucket)
         orcid_lookup = pool.submit(filter_roles, orcid_shortlist, "phd", today, ORCID_CHECK_LIMIT,
                                    distinct_works=False, check_limit=len(orcid_shortlist))
-        directory_roles, directory_coverage = directory_lookup.result()
         automatic_roles, automatic_coverage = check_academic_sites(openalex_json, people, topic, today, cache_bucket)
+        directory_roles, directory_coverage = directory_lookup.result()
         orcid_people, coverage = orcid_lookup.result()
 
     roles = {person["profile_url"]: person["role_evidence"] for person in orcid_people}
@@ -434,7 +439,7 @@ def school_phd_candidates(schools, context, scope, work_type, today, bucket, cou
     }
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=4 if HOSTED_DEMO else 32)
 def wider_phd_works(topic, queries, start, today, scope, work_type, countries, _bucket):
     return find_wider_works(openalex_works, topic, queries, start, today, scope, work_type, countries)
 
@@ -590,7 +595,7 @@ def historical_school_candidates(ranked, schools, context, scope, work_type, tod
     }
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=8 if HOSTED_DEMO else 32)
 def research_candidates(goal, scope, work_type, period, today, bucket, place, role, lead_only=False):
     scope_name = scope_labels().get(scope) if scope else None
     countries = country_codes(place) if place else ()
@@ -627,10 +632,16 @@ def research_candidates(goal, scope, work_type, period, today, bucket, place, ro
 @lru_cache(maxsize=64)
 def discover_people(goal, scope, work_type, period, today, bucket, place="", role="", education=(), limit=AUTHOR_LIMIT,
                     lead_only=False):
-    context, ranked, shortlisted, focus = research_candidates(
-        goal, scope, work_type, period, today, bucket, place, role, lead_only,
-    )
-    schools, education_status = education_preferences(education, bucket)
+    search_args = (goal, scope, work_type, period, today, bucket, place, role, lead_only)
+    if education:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            school_lookup = pool.submit(education_preferences, education, bucket)
+            candidates = research_candidates(*search_args)
+            schools, education_status = school_lookup.result()
+    else:
+        candidates = research_candidates(*search_args)
+        schools, education_status = education_preferences(education, bucket)
+    context, ranked, shortlisted, focus = candidates
     school_coverage = wider_coverage = historical_coverage = None
     countries = country_codes(place) if place else ()
     if role == "phd" and schools:
@@ -685,21 +696,37 @@ def lookup_profile(name, author_id, project, today, bucket, work_id=""):
     return {"profile": build_profile(openalex_json, publication, author, project, today, bucket, work_id)}
 
 
+def question_works(author, topic, work_ids, bucket):
+    if not work_ids:
+        return author_works(author, topic, bucket)
+    return openalex_works({
+        "filter": f"openalex_id:{'|'.join(work_ids)},authorships.author.id:{author},is_retracted:false",
+        "select": DISCOVERY_FIELDS,
+    })["results"]
+
+
 class Handler(SimpleHTTPRequestHandler):
     robotics_backend = None
-    api_slot = BoundedSemaphore(1)
+    searches = SearchQueue()
     feedback_lock = Lock()
     received_feedback = deque(maxlen=1024)
 
     def __init__(self, *args, **kwargs):
+        self.timings = {}
         super().__init__(*args, directory=str(WEB), **kwargs)
 
-    def send_json(self, status, payload):
+    def send_json(self, status, payload, *, retry_after=None):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if self.timings:
+            self.send_header("Server-Timing", ", ".join(
+                f"{stage};dur={seconds * 1000:.1f}" for stage, seconds in self.timings.items()
+            ))
+        if retry_after is not None:
+            self.send_header("Retry-After", str(retry_after))
         self.end_headers()
         self.wfile.write(body)
 
@@ -722,15 +749,17 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(503, {"error": "Research data access is temporarily limited. Try again later."})
         return self.send_json(502, {"error": "Research data is temporarily unavailable. Try again shortly."})
 
+    def compute(self, function, *args):
+        if HOSTED_DEMO:
+            return self.searches.run(function, *args, timings=self.timings)
+        return function(*args)
+
     def run_api(self, action, data):
-        if not HOSTED_DEMO:
-            return action(data)
-        if not self.api_slot.acquire(blocking=False):
-            return self.send_json(429, {"error": "Another search is running. Try again in a few seconds."})
         try:
             return action(data)
-        finally:
-            self.api_slot.release()
+        except SearchBusy:
+            return self.send_json(429, {"code": "search_busy", "error": "Search is busy. Please try again shortly."},
+                                  retry_after=5)
 
     def do_GET(self):
         url = urlsplit(self.path)
@@ -747,7 +776,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not 2 <= len(query) <= 200 or domain not in DOMAINS:
             return self.send_json(400, {"error": "Enter a topic of 2–200 characters and select a valid discipline."})
         try:
-            result = fetch_results(query, domain, int(monotonic() // 300))
+            result = self.compute(fetch_results, query, domain, int(monotonic() // 300))
         except (URLError, TimeoutError, ValueError, KeyError) as error:
             return self.openalex_error(error)
         return self.send_json(200, result)
@@ -809,8 +838,8 @@ class Handler(SimpleHTTPRequestHandler):
                 or (author_id and not re.fullmatch(r"A\d{1,16}", author_id)) or len(project.strip()) > 420):
             return self.send_json(400, {"error": "Enter a name of 2–100 characters and up to 420 characters of project context."})
         try:
-            output = lookup_profile(" ".join(name.split()), author_id, project.strip(), date.today(),
-                                    int(monotonic() // 300), work_id)
+            output = self.compute(lookup_profile, " ".join(name.split()), author_id, project.strip(),
+                                  date.today(), int(monotonic() // 300), work_id)
         except (URLError, TimeoutError, ValueError, KeyError) as error:
             return self.openalex_error(error)
         return self.send_json(200, output)
@@ -842,10 +871,11 @@ class Handler(SimpleHTTPRequestHandler):
             goal = goal.strip()
             bucket = int(monotonic() // 300)
             if self.robotics_backend and not (scope or work_type or place or role) and period == "all" and (intent := robotics_intent(goal)):
-                result = discover_robotics(goal, intent, bucket, self.robotics_backend, education, limit, lead_only)
+                result = self.compute(discover_robotics, goal, intent, bucket, self.robotics_backend, education,
+                                      limit, lead_only)
             else:
-                result = discover_people(goal, scope, work_type, period, date.today(), bucket, place, role, education,
-                                         limit, lead_only)
+                result = self.compute(discover_people, goal, scope, work_type, period, date.today(), bucket,
+                                      place, role, education, limit, lead_only)
         except SearchPlannerUnavailable:
             return self.send_json(503, {"error": "The local search model is unavailable. Try again shortly."})
         except InvalidModelAnswer:
@@ -873,13 +903,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(400, {"error": "Choose a researcher and enter a question of 8–400 characters."})
 
         try:
-            if work_ids:
-                works = openalex_works({
-                    "filter": f"openalex_id:{'|'.join(work_ids)},authorships.author.id:{author},is_retracted:false",
-                    "select": DISCOVERY_FIELDS,
-                })["results"]
-            else:
-                works = author_works(author, topic, int(monotonic() // 300))
+            works = self.compute(question_works, author, topic, tuple(work_ids), int(monotonic() // 300))
         except (URLError, TimeoutError, ValueError, KeyError) as error:
             return self.openalex_error(error)
         name, sources = select_evidence(works, author, question)
@@ -890,6 +914,10 @@ class Handler(SimpleHTTPRequestHandler):
         except (URLError, TimeoutError):
             return self.send_json(503, {"error": "The local answer model is unavailable. Try again shortly."})
         return self.send_json(200, {**answer, "papers_checked": len(sources)})
+
+
+class ResearchServer(ThreadingHTTPServer):
+    request_queue_size = 32
 
 
 def main():
@@ -904,7 +932,7 @@ def main():
         from compare import encode
 
         encode(["research collaborators"])
-    with ThreadingHTTPServer((args.host, args.port), Handler) as server:
+    with ResearchServer((args.host, args.port), Handler) as server:
         print(f"Research Signals: http://{args.host}:{server.server_port}/", flush=True)
         try:
             server.serve_forever()

@@ -6,7 +6,7 @@
   <meta name="description" content="Find researchers to meet, with evidence and a concrete conversation starter.">
   <title>Research Signals — Collaborator Explorer</title>
   <link rel="stylesheet" href="style.css?v=research-collage-slide">
-  <script defer src="app.js?v=search-feedback"></script>
+  <script defer src="app.js?v=multi-search-1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -102,6 +102,7 @@
             <button id="publications-only" type="button" class="workspace-mode" aria-pressed="false">Publications only</button>
           </div>
           <div class="recommendation-actions" id="recommendation-actions" hidden>
+            <button type="button" id="previous-people" class="search-retry" aria-controls="live-rankings" hidden>← Previous 5</button>
             <button type="button" id="replace-people" class="search-retry" aria-controls="live-rankings">Not a fit? Try another 5</button>
             <span id="batch-status" role="status"></span>
           </div>

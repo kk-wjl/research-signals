@@ -125,7 +125,7 @@ function renderLiveResults(search, showWeb) {
   const period = data.publication_window;
   const rows = people.slice(start, start + BATCH_SIZE).map((author, index) => {
     const item = make("li", undefined, "rank");
-    const number = make("span", String(index + 1), "rank-number");
+    const number = make("span", String(start + index + 1), "rank-number");
     number.setAttribute("aria-hidden", "true");
     const details = make("div");
     const heading = make("div", undefined, "person-line");
@@ -204,11 +204,13 @@ function renderLiveResults(search, showWeb) {
   });
   find("live-rankings").replaceChildren(...rows);
   const remaining = people.length - start - rows.length;
-  find("recommendation-actions").hidden = !rows.length;
-  find("replace-people").disabled = remaining < BATCH_SIZE;
-  find("batch-status").textContent = rows.length && remaining < BATCH_SIZE
-    ? "There aren’t five more matches for another batch."
-    : "";
+  find("recommendation-actions").hidden = people.length <= BATCH_SIZE;
+  find("previous-people").hidden = !start;
+  const next = find("replace-people");
+  next.hidden = remaining <= 0;
+  next.textContent = remaining >= BATCH_SIZE ? "Not a fit? Try another 5"
+    : remaining === 1 ? "Show last match" : "Show last " + remaining + " matches";
+  find("batch-status").textContent = (start + 1) + "–" + (start + rows.length) + " of " + people.length;
   const webMatches = data.web?.people.length || 0;
   find("source-comparison").hidden = webMatches === 0;
   find("use-websites").setAttribute("aria-pressed", String(showWeb));
@@ -459,6 +461,28 @@ function initSearchRating() {
   };
 }
 
+async function requestResearch(path, payload, signal, onBusy) {
+  const options = {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload), signal};
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(path, options);
+    if (!response.headers.get("Content-Type")?.includes("application/json")) {
+      throw new Error("Live search is unavailable. Try again shortly.");
+    }
+    const data = await response.json();
+    signal.throwIfAborted();
+    if (response.ok) return data;
+    if (response.status !== 429 || data.code !== "search_busy" || attempt >= 1) {
+      throw new Error(data.error || "Search failed. Try again shortly.");
+    }
+    const delay = Math.min(30, Math.max(1, Number(response.headers.get("Retry-After")) || 5));
+    onBusy?.(true);
+    await new Promise(resolve => setTimeout(resolve, delay * 1000 + Math.random() * 800));
+    signal.throwIfAborted();
+    onBusy?.(false);
+  }
+}
+
 function initResultsSection(restoreSearch, goalInput) {
   const section = find("results-view");
   const status = find("search-status");
@@ -493,13 +517,15 @@ function initResultsSection(restoreSearch, goalInput) {
   }
   find("use-websites").addEventListener("click", () => changeResultSources(true));
   find("publications-only").addEventListener("click", () => changeResultSources(false));
-  const replace = find("replace-people");
-  replace.addEventListener("click", () => {
-    if (!lastDiscovery || replace.disabled) return;
-    lastDiscovery.batch += 1;
-    renderLiveResults(lastDiscovery, lastDiscovery.showWeb);
-    scrollToResults();
-  });
+  for (const [id, step] of [["replace-people", 1], ["previous-people", -1]]) {
+    const button = find(id);
+    button.addEventListener("click", () => {
+      if (!lastDiscovery || button.hidden) return;
+      lastDiscovery.batch += step;
+      renderLiveResults(lastDiscovery, lastDiscovery.showWeb);
+      scrollToResults();
+    });
+  }
 
   async function runSearch(search) {
     activeRequest?.abort();
@@ -518,20 +544,19 @@ function initResultsSection(restoreSearch, goalInput) {
     scrollToResults();
     spinner.hidden = false;
     status.classList.remove("notice");
-    status.textContent = "Finding and ranking researchers…";
-    try {
-      const response = await fetch("/api/research/discover", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({...request, lead_only: true}),
-        signal: controller.signal
-      });
-      if (!response.headers.get("Content-Type")?.includes("application/json")) {
-        throw new Error("Live search is unavailable. Try again shortly.");
+    const loading = "Finding and ranking researchers…";
+    status.textContent = loading;
+    const slow = setTimeout(() => {
+      if (activeRequest === controller && status.textContent === loading) {
+        status.textContent = "Still working on your search. You don’t need to resubmit.";
       }
-      const data = await response.json();
+    }, 12000);
+    try {
+      const data = await requestResearch("/api/research/discover", {...request, lead_only: true},
+        controller.signal, busy => {
+          status.textContent = busy ? "Search is busy. Retrying automatically in a few seconds…" : loading;
+        });
       if (controller.signal.aborted) return;
-      if (!response.ok) throw new Error(data.error || "Search failed. Try again shortly.");
       if (!search.feedback?.id) {
         search.feedback = {id: data.feedback_id};
         rememberSearch(search);
@@ -557,6 +582,7 @@ function initResultsSection(restoreSearch, goalInput) {
       status.textContent = error instanceof TypeError ? "Could not reach the search server. Try again shortly." : error.message;
       retry.hidden = false;
     } finally {
+      clearTimeout(slow);
       if (activeRequest === controller) spinner.hidden = true;
     }
   }
@@ -639,18 +665,10 @@ function renderAuthorProfile(profile) {
 }
 
 async function fetchResearcherProfile(author, search) {
-  const response = await fetch("/api/research/profile", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({name: author.name, author: author.id, project: search.goal,
-      work_id: author.papers?.[0]?.work_id || ""}),
-    signal: search.signal
-  });
-  if (!response.headers.get("Content-Type")?.includes("application/json")) {
-    throw new Error("The researcher profile is unavailable.");
-  }
-  const result = await response.json();
-  if (!response.ok || result.profile?.id !== author.id) {
+  const result = await requestResearch("/api/research/profile", {
+    name: author.name, author: author.id, project: search.goal, work_id: author.papers?.[0]?.work_id || ""
+  }, search.signal);
+  if (result.profile?.id !== author.id) {
     throw new Error(result.error || "The researcher profile could not be loaded.");
   }
   return result.profile;
