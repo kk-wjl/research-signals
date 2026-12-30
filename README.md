@@ -223,7 +223,7 @@ to wake after a period of inactivity.
 ### Concurrent visitors
 
 Each hosted process runs up to two research jobs and holds four more in FIFO
-order for up to 40 seconds before they start. Searches and profile lookups
+order for up to 65 seconds before they start. Searches and profile lookups
 share these slots. Up to eight additional callers can join identical pending
 jobs, including the same filters, project context and cache window. Each
 search response gets a separate feedback ID. Static pages, health checks and

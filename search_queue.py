@@ -10,7 +10,7 @@ class SearchBusy(Exception):
 
 
 class SearchQueue:
-    def __init__(self, workers=2, waiting=4, wait_seconds=40, followers=8):
+    def __init__(self, workers=2, waiting=4, wait_seconds=65, followers=8):
         self.workers = workers
         self.waiting = waiting
         self.wait_seconds = wait_seconds

@@ -764,7 +764,11 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/health":
-            return self.send_json(200, {"status": "ok"})
+            health = {"status": "ok"}
+            revision = os.environ.get("RENDER_GIT_COMMIT", "")
+            if re.fullmatch(r"[a-f0-9]{40}", revision):
+                health["revision"] = revision[:12]
+            return self.send_json(200, health)
         if url.path == "/api/research":
             return self.run_api(self.send_publication_search, url.query)
         return super().do_GET()

@@ -99,6 +99,18 @@ class HostedSearchTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 1)
         self.assertEqual(self.request("wildlife monitoring")[0], 200)
 
+    def test_waiters_keep_their_place(self):
+        self.queue.workers = 1
+        clients = []
+        topics = ["forest health", "urban design", "income inequality", "medieval art"]
+        for i, topic in enumerate(topics):
+            clients.append(self.pool.submit(self.request, topic))
+            self.wait_for(lambda: len(self.queue.jobs) == i + 1)
+        self.release.set()
+        for client in clients:
+            self.assertEqual(client.result()[0], 200)
+        self.assertEqual([goal for goal, schools in self.calls], topics)
+
     def test_failure_releases_waiters_and_allows_retry(self):
         def fail():
             self.release.wait(4)
