@@ -11,6 +11,7 @@ from threading import Lock
 
 from fusion import PAPER_TIERS, RRF_OFFSET, TOP_PAPERS_PER_RETRIEVER, fuse_papers
 from runtime_config import HOSTED_DEMO
+from search_timing import stage
 
 MODEL_DIR = Path(__file__).resolve().parent / "model"
 _cpu = Lock()
@@ -94,8 +95,13 @@ def encode(texts):
     if not HOSTED_DEMO:
         return embed(texts, model_dir)
     # Let network lookups overlap, but keep just one ONNX activation batch in memory.
-    with _cpu:
-        return embed(texts, model_dir)
+    with stage("encoder_wait"):
+        _cpu.acquire()
+    try:
+        with stage("encoder"):
+            return embed(texts, model_dir)
+    finally:
+        _cpu.release()
 
 
 def rank_authors(papers, scores, limit=5, priorities=None):

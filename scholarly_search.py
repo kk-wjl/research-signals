@@ -9,6 +9,7 @@ from compare import bm25, encode
 from discovery import plan_search
 from fetch import document_text, unique_works, with_abstract
 from fusion import TOP_PAPERS_PER_RETRIEVER, reciprocal_rank_fusion
+from search_timing import stage
 
 
 WORK_FIELDS = ("id,ids,doi,title,type,publication_year,publication_date,authorships,"
@@ -73,8 +74,10 @@ def rank_works(works, queries, *, pool_limit=TOP_PAPERS_PER_RETRIEVER, min_simil
     if not works:
         return []
     documents = [document_text(work) for work in works]
-    keyword = bm25(documents, queries)
-    vectors = encode([*documents, *queries])
+    with stage("bm25"):
+        keyword = bm25(documents, queries)
+    with stage("retrieval_vectors"):
+        vectors = encode([*documents, *queries])
     semantic = vectors[len(works):] @ vectors[:len(works)].T
     similarity = semantic.max(axis=0)
     eligible = [i for i, score in enumerate(similarity) if min_similarity is None or score >= min_similarity]
@@ -98,5 +101,6 @@ def search_publications(openalex_works, goal, scope, scope_name, work_type, peri
     start = publication_start(goal, period, today)
     if start and start > today:
         return topic, focus, queries, start, 0, []
-    works = get_candidates(openalex_works, queries, start, today, scope, work_type, countries)
+    with stage("papers"):
+        works = get_candidates(openalex_works, queries, start, today, scope, work_type, countries)
     return topic, focus, queries, start, len(works), rank_works(works, queries)

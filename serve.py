@@ -35,6 +35,7 @@ from school_ranking import rank_with_schools, resolve_school, school_choice, sch
 from school_recall import SCHOOL_ORCID_LIMIT, WIDER_SIMILARITY_FLOOR, find_school_works, find_wider_works, school_search_queries
 from scholarly_search import PERIOD_MONTHS, rank_works, search_publications
 from search_queue import SearchBusy, SearchQueue
+from search_timing import measure_search, stage
 from taxonomy import catalog, country_codes, regions, scope_labels
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -294,10 +295,13 @@ def choose_author_papers(candidates, works_by_id, bucket, lead_only):
 def choose_researchers(ranked, candidates, schools, today, bucket, limit, queries, *, topic, focus="",
                        reuse_lead=False, lead_only=False):
     works_by_id = {openalex_id(work["id"], "W"): work for work in ranked}
-    people = choose_author_papers(candidates, works_by_id, bucket, lead_only)
-    people = rank_with_schools(openalex_json, people, ranked, schools, today, bucket)
+    with stage("authorship"):
+        people = choose_author_papers(candidates, works_by_id, bucket, lead_only)
+    with stage("schools"):
+        people = rank_with_schools(openalex_json, people, ranked, schools, today, bucket)
     lead_ids = dict.fromkeys(person["papers"][0]["work_id"] for person in people)
-    matches = assess_publications({identifier: works_by_id[identifier] for identifier in lead_ids}, topic, focus)
+    with stage("evidence"):
+        matches = assess_publications({identifier: works_by_id[identifier] for identifier in lead_ids}, topic, focus)
     for person in people:
         paper = person["papers"][0]
         if match := matches.get(paper["work_id"]):
@@ -313,7 +317,8 @@ def choose_researchers(ranked, candidates, schools, today, bucket, limit, querie
         (remaining if lead in seen else unique).append(person)
         seen.add(lead)
     preferred = {school_name(school["name"]) for school in schools}
-    people = diversify_researchers(unique, works_by_id, queries, AUTHOR_LIMIT, len(unique) if preferred else limit)
+    with stage("diversity"):
+        people = diversify_researchers(unique, works_by_id, queries, AUTHOR_LIMIT, len(unique) if preferred else limit)
     if reuse_lead:
         people.extend(remaining)
     people = balance_school_batches(people, preferred, AUTHOR_LIMIT, limit)
@@ -611,7 +616,8 @@ def research_candidates(goal, scope, work_type, period, today, bucket, place, ro
     role_checks = None
     if role == "phd":
         subject = " ".join(filter(None, (topic, focus, scope_name)))
-        people, role_checks = phd_candidates(ranked, countries, today, bucket, doctoral_orcid_shortlist(people), subject)
+        with stage("roles"):
+            people, role_checks = phd_candidates(ranked, countries, today, bucket, doctoral_orcid_shortlist(people), subject)
     elif role:
         people, role_checks = filter_roles(people, role, today, ORCID_CHECK_LIMIT, distinct_works=False)
     context = {
@@ -751,7 +757,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def compute(self, function, *args):
         if HOSTED_DEMO:
-            return self.searches.run(function, *args, timings=self.timings)
+            with measure_search(self.timings):
+                return self.searches.run(function, *args, timings=self.timings)
         return function(*args)
 
     def run_api(self, action, data):
